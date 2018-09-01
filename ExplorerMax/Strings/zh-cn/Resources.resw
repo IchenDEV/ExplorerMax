@@ -306,4 +306,7 @@
   <data name="NeedAllowTip" xml:space="preserve">
     <value>我们需要您的权限,请在设置&gt;隐私&gt;文件系统中设置</value>
   </data>
+  <data name="PasteASTxt.Text" xml:space="preserve">
+    <value>粘贴为文本文件</value>
+  </data>
 </root>

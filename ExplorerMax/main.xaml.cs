@@ -1,6 +1,5 @@
 ﻿using Explorer.EXUI;
 using Explorer.Helper;
-
 using Microsoft.Toolkit.Uwp.UI.Controls;
 using System;
 using System.Collections.Generic;
@@ -36,7 +35,7 @@ namespace Explorer
     {
 
         UserActivitySession _currentActivity;
-        private async Task GenerateActivityAsync(string name,string Uri,string path)
+        private async Task GenerateActivityAsync(string name, string Uri, string path)
         {
             // Get the default UserActivityChannel and query it for our UserActivity. If the activity doesn't exist, one is created.
             UserActivityChannel channel = UserActivityChannel.GetDefault();
@@ -256,11 +255,11 @@ namespace Explorer
                         IsNewEnable = true;
                         ViewStack.Add(value);
                         ViewStackNext.Clear();
+                        _currentStorageItem = value;
+                        //设置导航栏
+                        PathADV.StorageItem = value;
                     }
 
-                    _currentStorageItem = value;
-                    //设置导航栏
-                    PathADV.StorageItem = value;
                     //打开文件/夹
                     OpenStorageItem(value);
 
@@ -461,7 +460,7 @@ namespace Explorer
 
         #region IS
         public bool IsStorageInClipboard { get => _isStorageInClipboard; set { _isStorageInClipboard = value; this.OnPropertyChanged(); } }
-        public bool IsTextInClipboard { get; set; }
+        public bool IsTextInClipboard { get => _isTextInClipboard; set { _isTextInClipboard = value; this.OnPropertyChanged(); } }
         public bool IsRtfInClipboard { get; set; }
 
         private bool _isNewEnable = false;
@@ -1036,9 +1035,10 @@ namespace Explorer
         }
         private async Task DelFile(IList<StorageItem> sender, StorageDeleteOption storageDeleteOption)
         {
-
-            foreach (var item in sender)
+            int len = sender.Count;
+            for (int i = 0; i <len; i++)
             {
+                var item = sender[0];
                 try
                 {
                     SearchPr.IsActive = true;
@@ -1257,6 +1257,82 @@ namespace Explorer
 
         #region 上下文菜单
 
+
+        /// <summary>
+        /// 固定到开始菜单
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private async void MenuPinSS_Click(object sender, RoutedEventArgs e)
+        {
+            var t = sender as MenuFlyoutItem;
+            var s = t.Tag as StorageItem;
+
+            // Construct a unique tile ID, which you will need to use later for updating the tile
+            string tileId = "File" + s.GetHashCode();
+            // Use a display name you like
+            string displayName = s.DisplayName;
+            // Provide all the required info in arguments so that when user
+            // clicks your tile, you can navigate them to the correct content
+            string arguments = "action=open=" + s.Path;
+            StorageItemThumbnail img;
+            if (s.IStorageItem is StorageFile sf)
+            {
+                img = await sf.GetThumbnailAsync(Windows.Storage.FileProperties.ThumbnailMode.SingleItem);
+            }
+            else
+            {
+                var sf1 = s.IStorageItem as StorageFolder;
+                img = await sf1.GetThumbnailAsync(Windows.Storage.FileProperties.ThumbnailMode.SingleItem);
+            }
+
+            DataReader read = new DataReader(img.GetInputStreamAt(0));
+            await read.LoadAsync((uint)img.Size);
+            byte[] temp = new byte[img.Size];
+            read.ReadBytes(temp);
+
+            var folder = await ApplicationData.Current.LocalFolder.CreateFolderAsync("Tiles", CreationCollisionOption.OpenIfExists);
+            var file = await folder.CreateFileAsync(s.GetHashCode().ToString() + ".png");
+
+            await FileIO.WriteBytesAsync(file, temp);
+            string link = "ms-appdata:///local" + file.Path.Replace(ApplicationData.Current.LocalFolder.Path, "");
+            link = link.Replace("\\", "/");
+            // Initialize the tile with required arguments
+            SecondaryTile tile = new SecondaryTile(tileId, displayName, arguments, new Uri(link), TileSize.Default);
+            tile.VisualElements.ShowNameOnSquare150x150Logo = true;
+            tile.VisualElements.Square310x310Logo = new Uri(link);
+            bool isPinned = await tile.RequestCreateAsync();
+        }
+
+
+        /// <summary>
+        /// 以文本黏贴
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private async void MenuPasteAs_Click(object sender, RoutedEventArgs e)
+        {
+            DataPackageView dataPackageView = Clipboard.GetContent();
+            if (dataPackageView.Contains(StandardDataFormats.Text))
+            {
+                var st = await dataPackageView.GetTextAsync();
+                var file = await (CurrentStorageItem.IStorageItem as StorageFolder).CreateFileAsync("Text.txt", CreationCollisionOption.GenerateUniqueName);
+                using (var Stream = await file.OpenAsync(FileAccessMode.ReadWrite))
+                {
+                    using (DataWriter dataWriter = new DataWriter(Stream))
+                    {
+                        dataWriter.WriteString(st);
+                        await dataWriter.FlushAsync();
+                        await dataWriter.StoreAsync();
+                    }
+
+                }
+            }
+            OpenStorageItem(CurrentStorageItem);
+        }
+
+
+
         /// <summary>
         /// 视图变化
         /// </summary>
@@ -1295,20 +1371,50 @@ namespace Explorer
         {
             var t = sender as MenuFlyoutItem;
             var s = t.Tag as StorageItem;
-
-            if (s.IStorageItem is StorageFile)//是文件打开打开方式选择
+            if (s != null)
             {
-                LauncherOptions launcherOptions = new LauncherOptions
+                if (s.IStorageItem is StorageFile)//是文件打开打开方式选择
                 {
-                    DisplayApplicationPicker = true
-                };
-                await Launcher.LaunchFileAsync(s.IStorageItem as StorageFile, launcherOptions);
+                    LauncherOptions launcherOptions = new LauncherOptions
+                    {
+                        DisplayApplicationPicker = true
+                    };
+                    await Launcher.LaunchFileAsync(s.IStorageItem as StorageFile, launcherOptions);
+                }
+                else//是文件夹，在资源管理器打开
+                {
+                    await Launcher.LaunchFolderAsync(s.IStorageItem as StorageFolder);
+                }
             }
-            else//是文件夹，在资源管理器打开
+            else
             {
-                await Launcher.LaunchFolderAsync(s.IStorageItem as StorageFolder);
+                try
+                {
+                    LauncherOptions launcherOptions = new LauncherOptions
+                    {
+                        DisplayApplicationPicker = true
+                    };
+                    foreach (StorageItem item in SelectedItems)//支持打开多项
+                    {
+                        if (item.IStorageItem is StorageFile storageFile)
+                        {
+                            await Launcher.LaunchFileAsync(storageFile, launcherOptions);
+                        }
+                        else if (item.IStorageItem is StorageFolder storageFolder)
+                        {
+                            await Launcher.LaunchFolderAsync(item.IStorageItem as StorageFolder);
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                }
+
+
             }
         }
+
+        #region Hash
 
         /// <summary>
         /// Hash All
@@ -1334,7 +1440,7 @@ namespace Explorer
         {
             var t = sender as MenuFlyoutItem;
             var s = t.Tag as StorageItem;
-            await ShowHashPage(s,new List<Hash>() { Hash.Sha1});
+            await ShowHashPage(s, new List<Hash>() { Hash.Sha1 });
         }
 
         private async void HMD5_Click(object sender, RoutedEventArgs e)
@@ -1355,9 +1461,9 @@ namespace Explorer
         {
             var t = sender as MenuFlyoutItem;
             var s = t.Tag as StorageItem;
-            await ShowHashPage(s, new List<Hash>() { Hash.SHA384});
+            await ShowHashPage(s, new List<Hash>() { Hash.SHA384 });
         }
-
+        #endregion
 
         /// <summary>
         /// 普通打开
@@ -1990,15 +2096,13 @@ namespace Explorer
         {
             try
             {
-                var newFolder = await (CurrentStorageItem.IStorageItem as StorageFolder).CreateFolderAsync("新建文件夹");
+                var newFolder = await (CurrentStorageItem.IStorageItem as StorageFolder).CreateFolderAsync("新建文件夹", CreationCollisionOption.GenerateUniqueName);
                 var newone = new StorageItem() { SpecialPath = SpecialPath.ThisPC, DisplayName = newFolder.DisplayName, IStorageItem = newFolder, Path = newFolder.Path };
                 currentView.Add(newone);
                 await RenameStorageItem(newone);
             }
             catch (Exception)
             {
-
-
             }
 
         }
@@ -2056,6 +2160,8 @@ namespace Explorer
 
         //快捷键
         bool isCtrlPressed = false;
+        private bool _isTextInClipboard;
+
         //快捷键
         private async void Gv_KeyDown(object sender, Windows.UI.Xaml.Input.KeyRoutedEventArgs e)
         {
@@ -2063,11 +2169,7 @@ namespace Explorer
 
             if (e.Key == VirtualKey.Delete)
             {
-
-                foreach (StorageItem item in SelectedItems)
-                {
-                    await DelFile(item, StorageDeleteOption.Default);
-                }
+                await DelFile(SelectedItems, StorageDeleteOption.Default);
             }
             else if (e.Key == VirtualKey.P && preview.Visibility == Visibility.Collapsed)
             {
@@ -2139,47 +2241,6 @@ namespace Explorer
         {
             Gv.SelectedItem = null;
             dataGrid.SelectedItem = null;
-        }
-
-        private async void MenuPinSS_Click(object sender, RoutedEventArgs e)
-        {
-            var t = sender as MenuFlyoutItem;
-            var s = t.Tag as StorageItem;
-
-            // Construct a unique tile ID, which you will need to use later for updating the tile
-            string tileId = "File" + s.GetHashCode();
-            // Use a display name you like
-            string displayName = s.DisplayName;
-            // Provide all the required info in arguments so that when user
-            // clicks your tile, you can navigate them to the correct content
-            string arguments = "action=open=" + s.Path;
-            StorageItemThumbnail img;
-            if (s.IStorageItem is StorageFile sf)
-            {
-                img = await sf.GetThumbnailAsync(Windows.Storage.FileProperties.ThumbnailMode.SingleItem);
-            }
-            else
-            {
-                var sf1 = s.IStorageItem as StorageFolder;
-                img = await sf1.GetThumbnailAsync(Windows.Storage.FileProperties.ThumbnailMode.SingleItem);
-            }
-
-            DataReader read = new DataReader(img.GetInputStreamAt(0));
-            await read.LoadAsync((uint)img.Size);
-            byte[] temp = new byte[img.Size];
-            read.ReadBytes(temp);
-
-            var folder = await ApplicationData.Current.LocalFolder.CreateFolderAsync("Tiles", CreationCollisionOption.OpenIfExists);
-            var file = await folder.CreateFileAsync(s.GetHashCode().ToString() + ".png");
-
-            await FileIO.WriteBytesAsync(file, temp);
-            string link = "ms-appdata:///local" + file.Path.Replace(ApplicationData.Current.LocalFolder.Path, "");
-            link = link.Replace("\\", "/");
-            // Initialize the tile with required arguments
-            SecondaryTile tile = new SecondaryTile(tileId, displayName, arguments, new Uri(link), TileSize.Default);
-            tile.VisualElements.ShowNameOnSquare150x150Logo = true;
-            tile.VisualElements.Square310x310Logo = new Uri(link);
-            bool isPinned = await tile.RequestCreateAsync();
         }
 
         void ChangeView(ViewMode vm)
@@ -2297,42 +2358,6 @@ namespace Explorer
             }
         }
 
-        private async  void test(object sender, RoutedEventArgs e)
-        {
-
-            //try
-            //{
-            //    //呼叫黏贴窗口
-            //    CoreApplicationView newView = CoreApplication.CreateNewView();
-            //    int newViewId = 0;
-            //    var argument = new FileHashModel() { ApplicationView = newView, Sourec =SelectedItem.IStorageItem, HashType = Hash.Sha1 };
-            //    await newView.Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
-            //    {
-            //        Frame frame = new Frame();
-
-
-            //        Window.Current.Content = frame;
-            //        frame.Navigate(typeof(HashPage));
-            //        // You have to activate the window in order to show it later.
-            //        Window.Current.Activate();
-            //        newViewId = ApplicationView.GetForCurrentView().Id;
-            //    });
-            //    //打开窗口
-            //    bool viewShown = await ApplicationViewSwitcher.TryShowAsStandaloneAsync(newViewId);
-
-            //}
-            //catch (Exception ex)
-            //{
-
-            //    MessageDialog messageDialog = new MessageDialog(ex.Message, "Error")
-            //    {
-            //        Options = MessageDialogOptions.None
-            //    };
-            //    await messageDialog.ShowAsync();
-            //}
-        }
-
-     
     }
 }
 

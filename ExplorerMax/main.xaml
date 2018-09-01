@@ -18,7 +18,7 @@
         <local:SizePerConverter x:Key="PerConverter"/>
         <local:DiskSizeStringConverter x:Key="DSSConverter"/>
         <local:HashEnableConverter x:Key="HashEnableConverter"/>
-
+        <local:TrueEnableConverter x:Key="EnableConverter"/>
         <AcrylicBrush x:Key="ControlAcrylicEleBrush" BackgroundSource="Backdrop" TintColor="{StaticResource SystemChromeAltHighColor}" TintOpacity="0.30" FallbackColor="{StaticResource SystemChromeMediumColor}" />
         <AcrylicBrush x:Key="ControlAcrylicWindowBrushS2" BackgroundSource="HostBackdrop" TintColor="{StaticResource SystemChromeAltHighColor}" TintOpacity="0.82" FallbackColor="{StaticResource SystemChromeMediumColor}" />
         <DataTemplate x:Key="TreeViewItemDataTemplate">
@@ -175,7 +175,7 @@
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
 
-            <MenuFlyoutItem x:Uid="MPaste" Text="粘贴"  Click="Pat_Click" Tag="{Binding}" IsEnabled="{x:Bind   IsStorageInClipboard,Mode=OneWay}"  >
+            <MenuFlyoutItem x:Uid="MPaste" Text="粘贴"  Click="Pat_Click" Tag="{Binding}" Visibility="{x:Bind   IsStorageInClipboard,Mode=OneWay,Converter={StaticResource EnableConverter}}"  >
                 <MenuFlyoutItem.Icon>
                     <SymbolIcon Symbol="Paste"/>
                 </MenuFlyoutItem.Icon>
@@ -207,9 +207,14 @@
                     <SymbolIcon Symbol="Refresh"/>
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem x:Uid="MPaste" Text="粘贴"   Click="Pat_Click" Tag="{Binding}" IsEnabled="{x:Bind   IsStorageInClipboard,Mode=OneWay}" >
+            <MenuFlyoutItem x:Uid="MPaste" Text="粘贴"   Click="Pat_Click" Tag="{Binding}" Visibility="{x:Bind   IsStorageInClipboard,Mode=OneWay,Converter={StaticResource EnableConverter }}" >
                 <MenuFlyoutItem.Icon>
                     <SymbolIcon Symbol="Paste"/>
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Uid="PasteASTxt" x:Name="PasteASTxt" Visibility="{x:Bind IsTextInClipboard,Mode=OneWay ,Converter={StaticResource EnableConverter }}" Text="以文本文件粘贴"  Click="MenuPasteAs_Click" Tag="{Binding}"  >
+                <MenuFlyoutItem.Icon>
+                    <SymbolIcon Symbol="Preview"/>
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSubItem x:Uid="MNew" Text="新建"   Tag="{Binding}" IsEnabled="{x:Bind IsNewEnable ,Mode=OneWay}">
@@ -781,20 +786,6 @@
                             <AppBarButton x:Name="ApbPin" Icon="Pin" Label="Pin" VerticalAlignment="Center" Click="ApbPin_Click" IsEnabled="False" Height="0"/>
                             <AppBarButton x:Uid="ApbCopy" x:Name="ApbCopy" Icon="Copy" Label="复制" VerticalAlignment="Center" IsEnabled="False" Click="ApbCopy_Click" AutomationProperties.HelpText="将文件复制到剪贴板" Height="0"/>
                             <AppBarButton x:Uid="ApbPaste"  x:Name="ApbPaste" Icon="Paste" Label="粘贴" VerticalAlignment="Center" IsEnabled="False" Click="ApbPaste_Click">
-                                <AppBarButton.ContextFlyout>
-                                    <MenuFlyout>
-                                        <MenuFlyout.MenuFlyoutPresenterStyle>
-                                            <Style TargetType="MenuFlyoutPresenter">
-                                                <Setter Property="Background" Value="{ThemeResource SystemControlBaseHighAcrylicWindowMediumBrush }"/>
-                                            </Style>
-                                        </MenuFlyout.MenuFlyoutPresenterStyle>
-                                        <MenuFlyoutItem x:Uid="PasteASTxt" x:Name="PasteASTxt" Text="以文本文件粘贴"  Click="MenuFlyoutItemAs_Click" Tag="{Binding}"  >
-                                            <MenuFlyoutItem.Icon>
-                                                <SymbolIcon Symbol="SwitchApps"/>
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                    </MenuFlyout>
-                                </AppBarButton.ContextFlyout>
                             </AppBarButton>
                             <AppBarButton x:Uid="ApbCut" x:Name="ApbCut" Icon="Cut" Label="剪切" VerticalAlignment="Center" IsEnabled="False" Click="ApbCut_Click" AutomationProperties.HelpText="将项目移动到剪贴板"/>
                             <AppBarButton x:Uid="ApbRename" x:Name="ApbRename" Icon="Rename" Label="重命名" VerticalAlignment="Center" IsEnabled="False" Click="ApbRename_Click" AutomationProperties.HelpText="重命名所选项"/>
@@ -819,7 +810,7 @@
                                                 <Setter Property="Background" Value="{ThemeResource SystemControlBaseHighAcrylicWindowMediumBrush }"/>
                                             </Style>
                                         </MenuFlyout.MenuFlyoutPresenterStyle>
-                                        <MenuFlyoutItem x:Uid="MOpenAS" x:Name="OpenASB" Text="打开方式"  Click="MenuFlyoutItemAs_Click" Tag="{Binding}"  >
+                                        <MenuFlyoutItem x:Uid="MOpenAS" x:Name="OpenASB" Text="打开方式"  Click="MenuFlyoutItemAs_Click"  >
                                             <MenuFlyoutItem.Icon>
                                                 <SymbolIcon Symbol="SwitchApps"/>
                                             </MenuFlyoutItem.Icon>
@@ -833,7 +824,7 @@
                             <AppBarButton x:Uid="ApbSelectAll" x:Name="ApbSelectAll" Icon="SelectAll" Label="全选" VerticalAlignment="Center" Click="ApbSelectAll_Click" />
                             <AppBarButton x:Uid="ApbUnSelectAll" x:Name="ApbUnSelectAll" Icon="ViewAll" Label="全不选" VerticalAlignment="Center" Click="ApbUnSelectAll_Click" />
                             <AppBarButton x:Uid="ApbUnSelect" x:Name="ApbUnSelect" Icon="Remote" Label="反选" VerticalAlignment="Center" Click="ApbUnSelect_Click" />
-                            <AppBarButton x:Uid="ApbUnSelect" x:Name="nSelect" Icon="Remote" Label="选" VerticalAlignment="Center" Click="test" />
+              
                         </StackPanel>
                     </ScrollViewer>
             
@@ -873,18 +864,18 @@
                     <RowDefinition/>
                 </Grid.RowDefinitions>
                
-                <!--<UI:AdControl ApplicationId="9mx2djrpdf10"
+                <UI:AdControl ApplicationId="9mx2djrpdf10"
         AdUnitId="1100029821"
         HorizontalAlignment="Center"
         Height="250"
         VerticalAlignment="Bottom"
-        Width="300" Grid.Row="1"/>-->
-                <UI:AdControl ApplicationId="3f83fe91-d6be-434d-a0ae-7351c5a997f1"
+        Width="300" Grid.Row="1"/>
+                <!--<UI:AdControl ApplicationId="3f83fe91-d6be-434d-a0ae-7351c5a997f1"
         AdUnitId="test"
         HorizontalAlignment="Center"
         Height="250"
         VerticalAlignment="Bottom"
-        Width="300" Grid.Row="1" />
+        Width="300" Grid.Row="1" />-->
 
                 <TreeView x:Name="sampleTreeView" SelectionMode="Single"
                               Expanding="SampleTreeView_Expanding"

@@ -306,4 +306,7 @@
   <data name="NeedAllowTip" xml:space="preserve">
     <value>نحن بحاجه إلى الأذونات الخاصة بك ، ونحن بحاجه إلى الأذونات الخاصة بك ، يرجى تعيينه في الاعداد &gt; الخصوصية &gt; نظام الملفات</value>
   </data>
+  <data name="PasteASTxt.Text" xml:space="preserve">
+    <value>Paste text to txt</value>
+  </data>
 </root>
