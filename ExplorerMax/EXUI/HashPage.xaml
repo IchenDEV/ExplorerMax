@@ -1,0 +1,26 @@
+﻿<Page
+    x:Class="Explorer.EXUI.HashPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Explorer.EXUI"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}">
+
+    <Grid>
+        <TextBlock Text="Hash" FontSize="48" Margin="10" />
+        <ListView ItemsSource="{x:Bind hashes}" Margin="0,80,0,0" IsItemClickEnabled="True" ItemClick="ListView_ItemClick">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:HashResult">
+                    <StackPanel Orientation="Horizontal" >
+                        <TextBlock Text="{x:Bind Mode }"/>
+                        <TextBlock Text="{x:Bind hash }" Margin="10,0,0,0"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+            
+        </ListView>
+        <ProgressRing x:Name="Pr" IsActive="True" Width="100"/>
+    </Grid>
+</Page>

@@ -1,0 +1,41 @@
+﻿<Page 
+    x:Class="Explorer.CopyPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Explorer"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}" SizeChanged="Page_SizeChanged" >
+    <Page.Resources>
+        <local:FileSizeConverter x:Key="SizeConverter"/>
+    </Page.Resources>
+    <Grid>
+        <TextBlock x:Uid="MCopy" Text="复制" Margin="60,60,0,0" FontSize="50"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="20,8,20,60" >
+            <TextBlock Text="{x:Bind fileCopy.CurrentSpeed,Mode=OneWay,Converter={StaticResource SizeConverter}}" />
+            <TextBlock  Text="/S" />
+        </StackPanel>
+        <TextBlock Text="{x:Bind fileCopy.CurrentFileName,Mode=OneWay}" Margin="2,2,0,0"/>
+        <Grid x:Name="polGrid"  HorizontalAlignment="Stretch" Margin="0,100,0,0" VerticalAlignment="Top"  Height="150">
+
+            <Polygon x:Name="Pol" Fill="#6FADFF2F" StrokeThickness="1"  Stroke="GreenYellow"  RenderTransformOrigin="0.5,0.5" MinHeight="100" MinWidth="100"  >
+                <Polygon.RenderTransform>
+                    <CompositeTransform x:Name="PolCT" ScaleX="1" ScaleY="-1"/>
+                </Polygon.RenderTransform>
+
+            </Polygon>
+        </Grid>
+        <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch" VerticalAlignment="Center" >
+            <ProgressBar Height="48" Margin=" 20" Value="{x:Bind fileCopy.CurrentProgress,Mode=OneWay}" Maximum="100" />
+            <TextBlock Text="{x:Bind fileCopy.CurrentProgress,Mode=OneWay}" Margin="0,0,0,20" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,60,0,0">
+            <AppBarButton Icon="Cancel" Click="AppBarButton_Click"/>
+            <AppBarButton x:Name="Pab" Icon="Pause" Click="AppBarButton_Click_1"/>
+        </StackPanel>
+
+    </Grid>
+</Page>

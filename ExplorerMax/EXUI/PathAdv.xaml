@@ -1,0 +1,49 @@
+﻿<UserControl  
+    x:Class="Explorer.PathAdv"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Explorer"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignHeight="40"
+    d:DesignWidth="400">
+    <UserControl.ContextFlyout>
+        <MenuFlyout >
+            <MenuFlyout.MenuFlyoutPresenterStyle>
+                <Style TargetType="MenuFlyoutPresenter" >
+                    <Setter Property="Background" Value="{ThemeResource SystemControlBaseHighAcrylicWindowMediumBrush }"/>
+                </Style>
+            </MenuFlyout.MenuFlyoutPresenterStyle>
+
+            <MenuFlyoutItem  x:Uid="CopyPath" Text="复制地址" Click="MenuFlyoutItem_Click" >
+                <MenuFlyoutItem.Icon>
+                    <SymbolIcon Symbol="Copy" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Uid="EditPath"  Text="编辑地址" Click="MenuFlyoutItem_Click_1" >
+                <MenuFlyoutItem.Icon>
+                    <SymbolIcon Symbol="Edit" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
+    </UserControl.ContextFlyout>
+    <UserControl.Resources>
+        <Style TargetType="MenuFlyoutPresenter" x:Key="MenuFlyoutPresenter">
+            <Setter Property="Background" Value="{ThemeResource SystemControlBaseHighAcrylicWindowMediumBrush }"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid >
+        <ScrollViewer DoubleTapped="StackPanel_DoubleTapped" >
+            <StackPanel Orientation="Horizontal" >
+                <SymbolIcon Symbol="MapDrive"/>
+                <Button x:Name="rootPath" Content="This PC" Click="Button_Click_1" VerticalAlignment="Stretch" Style="{StaticResource  ButtonRevealStyle}" Background="Transparent"/>
+                <StackPanel x:Name="St" Orientation="Horizontal" >
+                </StackPanel>
+            </StackPanel >
+        </ScrollViewer>
+        <Grid Tapped="UserControl_Tapped"/>
+        <AutoSuggestBox x:Name="pathTB" Grid.Column="1"  QueryIcon="Next"  QuerySubmitted="PathTB_QuerySubmitted"  Margin="0,0,16,0" Height="36"  Visibility="Collapsed" LostFocus="PathTB_LostFocus"/>
+    </Grid>
+</UserControl>
