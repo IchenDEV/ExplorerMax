@@ -309,4 +309,70 @@
   <data name="PasteASTxt.Text" xml:space="preserve">
     <value>Paste text to txt</value>
   </data>
+  <data name="AFile.Text" xml:space="preserve">
+    <value>ファイルの追加</value>
+  </data>
+  <data name="BrowseBT.Content" xml:space="preserve">
+    <value>参照</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Del" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="DElORFIle" xml:space="preserve">
+    <value>元のファイルを削除</value>
+  </data>
+  <data name="EncryAlgon.Header" xml:space="preserve">
+    <value>暗号化方式</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="FindSameName" xml:space="preserve">
+    <value>同じ名前のファイルを検索</value>
+  </data>
+  <data name="GUN" xml:space="preserve">
+    <value>シーケンス番号の生成</value>
+  </data>
+  <data name="inputPass.Header" xml:space="preserve">
+    <value>パスワードの入力</value>
+  </data>
+  <data name="inputPassAG.Header" xml:space="preserve">
+    <value>もう一度パスワードを入力してください</value>
+  </data>
+  <data name="Locker.Label" xml:space="preserve">
+    <value>ファイル暗号化キャビネット</value>
+  </data>
+  <data name="LockMYFIle.Content" xml:space="preserve">
+    <value>暗号化🔒</value>
+  </data>
+  <data name="pass.Header" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>置き換える</value>
+  </data>
+  <data name="ST.Content" xml:space="preserve">
+    <value>に保存さ</value>
+  </data>
+  <data name="Tip" xml:space="preserve">
+    <value>ヒント</value>
+  </data>
+  <data name="UlockBT.Content" xml:space="preserve">
+    <value>🔓のロックを解除</value>
+  </data>
+  <data name="UMF.Text" xml:space="preserve">
+    <value>ファイルのロック解除</value>
+  </data>
+  <data name="AppInfo.Text" xml:space="preserve">
+    <value>现在老用户（安装多于88天）和频繁使用用户（启动超过500次）的用户可以享受免广告特权。</value>
+  </data>
+  <data name="buybt.Content" xml:space="preserve">
+    <value>VIP の購入/再開</value>
+  </data>
+  <data name="MShareW.Text" xml:space="preserve">
+    <value>LAN で共有</value>
+  </data>
 </root>

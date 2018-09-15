@@ -1,5 +1,7 @@
 ﻿using Explorer.EXUI;
 using Explorer.Helper;
+using Microsoft.Toolkit.Uwp;
+using Microsoft.Toolkit.Uwp.Helpers;
 using Microsoft.Toolkit.Uwp.UI.Controls;
 using System;
 using System.Collections.Generic;
@@ -12,6 +14,7 @@ using Windows.ApplicationModel.Core;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.ApplicationModel.Resources;
 using Windows.ApplicationModel.UserActivities;
+using Windows.Services.Store;
 using Windows.Storage;
 using Windows.Storage.FileProperties;
 using Windows.Storage.Search;
@@ -35,6 +38,7 @@ namespace Explorer
     {
 
         UserActivitySession _currentActivity;
+        //用户记录
         private async Task GenerateActivityAsync(string name, string Uri, string path)
         {
             // Get the default UserActivityChannel and query it for our UserActivity. If the activity doesn't exist, one is created.
@@ -55,6 +59,7 @@ namespace Explorer
             _currentActivity = userActivity.CreateSession();
         }
 
+        SearchIndex index = new SearchIndex();
 
         bool isLoaed = false;
         //DG或GV的选中项
@@ -64,8 +69,13 @@ namespace Explorer
         //前进后退栈
         ObservableCollection<StorageItem> ViewStack = new ObservableCollection<StorageItem>();
         ObservableCollection<StorageItem> ViewStackNext = new ObservableCollection<StorageItem>();
+
         //当前视图
-        ObservableCollection<StorageItem> currentView = new ObservableCollection<StorageItem>();
+        //ObservableCollection<StorageItem> currentView = new ObservableCollection<StorageItem>();
+
+
+        IncrementalLoadingCollection<StorageItemSource, StorageItem> currentView;
+
 
 
         public main()
@@ -74,7 +84,7 @@ namespace Explorer
             //监测剪贴板变化
             Clipboard.ContentChanged += Clipboard_ContentChanged;
             //监测视图的变化
-            currentView.CollectionChanged += CurrentView_CollectionChanged;
+            Data.currentViewData.CollectionChanged += CurrentView_CollectionChanged;
             //检测前进后退栈的变化
             ViewStack.CollectionChanged += ViewStack_CollectionChanged;
             ViewStackNext.CollectionChanged += ViewStackNext_CollectionChanged;
@@ -88,6 +98,26 @@ namespace Explorer
         /// </summary>
         private async void Initialize()
         {
+            if (Microsoft.Services.Store.Engagement.StoreServicesFeedbackLauncher.IsSupported())
+            {
+                this.feedbackButton.Visibility = Visibility.Visible;
+            }
+
+            if (SystemInformation.Culture.ToString().ToUpper() == "ZH-CN")
+            {
+                if ((DateTime.Now - SystemInformation.FirstUseTime) > new TimeSpan(88, 0, 0, 0) || SystemInformation.TotalLaunchCount > 500)
+                {
+                    ADSe.Visibility = Visibility.Collapsed;
+                }
+
+                if (SystemInformation.IsFirstRun || SystemInformation.IsAppUpdated)
+                {
+                    Info.Visibility = Visibility.Visible;
+
+                }
+            }
+            GetRemainingBalance();
+
             DataTransferManager dataTransferManager = DataTransferManager.GetForCurrentView();
             dataTransferManager.DataRequested += DataTransferManager_DataRequested;
             //读取设置确定工具栏的状态
@@ -105,6 +135,10 @@ namespace Explorer
 
             //刷新QA的Token字典
             await RefreshTokenDic();
+            currentView = new IncrementalLoadingCollection<StorageItemSource, StorageItem>();
+
+            dataGrid.ItemsSource = Data.currentViewData;
+            Gv.ItemsSource = currentView;
 
         }
         //QA的Token字典
@@ -159,6 +193,10 @@ namespace Explorer
                             CurrentStorageItem = storageItem2; //跳转到
                             CurrentStorageItem = storageItem; //跳转到
                         }
+                        currentView = new IncrementalLoadingCollection<StorageItemSource, StorageItem>();
+                        IsNewEnable = true;
+                        dataGrid.ItemsSource = Data.currentViewData;
+                        Gv.ItemsSource = currentView;
 
                     }
                     catch (Exception)
@@ -168,7 +206,7 @@ namespace Explorer
                 else
                 {
                     //打开根 目录
-                    CurrentStorageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPCRoot, DisplayName = "此电脑" };
+                    CurrentStorageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPCRoot, DisplayName = ResourceLoader.GetForCurrentView("Resources").GetString("thisPC") };
 
 
                 }
@@ -224,7 +262,7 @@ namespace Explorer
             try
             {
                 ///获取文件数
-                ItemCount.Text = currentView.Count.ToString();
+                ItemCount.Text = Data.currentViewData.Count.ToString();
             }
             catch (Exception)
             {
@@ -258,26 +296,44 @@ namespace Explorer
                         _currentStorageItem = value;
                         //设置导航栏
                         PathADV.StorageItem = value;
+
                     }
 
                     //打开文件/夹
-                    OpenStorageItem(value);
+                    var ta = OpenStorageItem(value);
+                    ta.Start();
+                    ta.Wait();
+                    //currentView = new IncrementalLoadingCollection<StorageItemSource, StorageItem>();
+                    //dataGrid.ItemsSource = Data.currentViewData;
+                    //Gv.ItemsSource = currentView;
 
+                    if (value.IStorageItem is StorageFolder sf2)
+                    {
+                        Task.Run(() =>
+                        {
+                            index.UpdateIndexInFolder(sf2);
+
+                        });
+
+                    }
                 }
                 catch (Exception)
                 {
-                    ApbNewFolder.IsEnabled = false;
-                    IsNewEnable = false;
-                    _currentStorageItem = null;
+                    //ApbNewFolder.IsEnabled = false;
+                    //IsNewEnable = false;
+                    //_currentStorageItem = null;
                 }
             }
         }
+
+        bool iStop = false;
+        Task Ta = null;
 
         /// <summary>
         /// 处理打开文件
         /// </summary>
         /// <param name="f"></param>
-        private async void OpenStorageItem(StorageItem f)
+        private async Task OpenStorageItem(StorageItem f)
         {
             if (f == null)
             {
@@ -290,6 +346,7 @@ namespace Explorer
             //如果打开目录是根目录或者快速访问
             if (f.SpecialPath == SpecialPath.ThisPCRoot || f.SpecialPath == SpecialPath.Quick)
             {
+                PathADV.StorageItem = f;
                 ShowRootPage(f.SpecialPath);
                 return;
             }
@@ -323,35 +380,62 @@ namespace Explorer
             }
             else if (f.IStorageItem is StorageFolder s)
             {
+
                 ChangeView(Settings.CurrentViewMode);
                 //向视图加载新页面
                 try
                 {
+                    iStop = true;
                     //缓加载
-                    currentView.Clear();
-                    for (uint i = 0; ; i += Settings.LoaditemsCounts)
-                    {
-                        var list = await s.GetItemsAsync(i, Settings.LoaditemsCounts);
-                        if (list.Count == 0)
-                        {
-                            if (currentView.Count == 0)
-                            {
-                                list = await s.GetItemsAsync();
-                                foreach (var Stitems in list)
-                                {
-                                    StorageItem storageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPC, IStorageItem = Stitems, Path = Stitems.Path, DisplayName = Stitems.Name };
-                                    currentView.Add(storageItem);
-                                }
-                            }
+                    await Task.Delay(10);
+                    iStop = false;
+                    Data.currentViewData.Clear();
+                    Enterboard.Begin();
+                    Ta = Task.Run(async () =>
+                              {
 
-                            break;
-                        }
-                        foreach (var Stitems in list)
-                        {
-                            StorageItem storageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPC, IStorageItem = Stitems, Path = Stitems.Path, DisplayName = Stitems.Name };
-                            currentView.Add(storageItem);
-                        }
-                    }
+                                  for (uint i = 0; !iStop; i += Settings.LoaditemsCounts)
+                                  {
+                                      var list = await s.GetItemsAsync(i, Settings.LoaditemsCounts);
+                                      if (list.Count == 0)
+                                      {
+                                          if (Data.currentViewData.Count == 0)
+                                          {
+                                              list = await s.GetItemsAsync();
+                                              foreach (var Stitems in list)
+                                              {
+                                                  StorageItem storageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPC, IStorageItem = Stitems, Path = Stitems.Path, DisplayName = Stitems.Name };
+                                                  int returnedFromUIThread = await DispatcherHelper.ExecuteOnUIThreadAsync<int>(() =>
+                                                  {
+                                                      Data.currentViewData.Add(storageItem);
+                                                      return 1;
+                                                  });
+
+
+
+                                              }
+                                          }
+
+                                          break;
+                                      }
+                                      foreach (var Stitems in list)
+                                      {
+                                          StorageItem storageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPC, IStorageItem = Stitems, Path = Stitems.Path, DisplayName = Stitems.Name };
+                                          int returnedFromUIThread = await DispatcherHelper.ExecuteOnUIThreadAsync<int>(() =>
+                                                {
+                                                    Data.currentViewData.Add(storageItem);
+                                                    return 1;
+                                                });
+                                      }
+
+                                      await Task.Delay(10);
+                                  }
+
+                                  iStop = false;
+                              });
+                    Ta.Start();
+                    Ta.Wait();
+
                 }
                 catch (Exception)
                 {
@@ -372,7 +456,8 @@ namespace Explorer
                 ViewStackNext.Add(value);
                 ViewStack.Remove(value);
                 value = ViewStack[ViewStack.Count - 1];
-
+                //设置导航栏
+                PathADV.StorageItem = value;
                 try
                 { //打开
                     _currentStorageItem = value;
@@ -437,6 +522,7 @@ namespace Explorer
         /// <param name="e"></param>
         private void ViewStack_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
+            
             if (ViewStack.Count > 1)
             {
                 BackAP.IsEnabled = true;
@@ -478,7 +564,7 @@ namespace Explorer
         {
             var disk = System.IO.DriveInfo.GetDrives();
 
-
+            IsNewEnable = false;
             if (sp == SpecialPath.ThisPCRoot)//显示Root
             {
                 List<StorageItem> storageFiles = new List<StorageItem>();
@@ -516,11 +602,11 @@ namespace Explorer
                 }
                 else
                 {
-                    currentView.Clear();
-                    Gv.ItemsSource = currentView;
+                    Data.currentViewData.Clear();
+                    Gv.ItemsSource = Data.currentViewData;
                     foreach (var item in storageFiles)
                     {
-                        currentView.Add(item);
+                        Data.currentViewData.Add(item);
                     }
                     ChangeView(ViewMode.GVDrvice);
                 }
@@ -533,7 +619,7 @@ namespace Explorer
                 foreach (var item in FAL.Entries)
                 {
                     var Folder = await FAL.GetItemAsync(item.Token);
-                    currentView.Add(new StorageItem() { SpecialPath = sp, DisplayName = Folder.Name, IStorageItem = Folder, Path = Folder.Path, Token = item.Token });
+                    Data.currentViewData.Add(new StorageItem() { SpecialPath = sp, DisplayName = Folder.Name, IStorageItem = Folder, Path = Folder.Path, Token = item.Token });
                 }
                 ChangeView(Settings.CurrentViewMode);
             }
@@ -848,7 +934,7 @@ namespace Explorer
         private void SampleTreeView_ItemInvoked(TreeView sender, TreeViewItemInvokedEventArgs args)
         {
             var node = args.InvokedItem as TreeViewNode;
-            currentView.Clear();
+            Data.currentViewData.Clear();
             //获得节点目录
             var item = node.Content as StorageItem;
 
@@ -882,20 +968,28 @@ namespace Explorer
         /// <param name="args"></param>
         private async void SearchTB_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
         {
+
+            var a = await index.Queue(CurrentStorageItem.IStorageItem as StorageFolder, sender.Text);
+            Data.currentViewData.Clear();
+            foreach (var item in a)
+            {
+                Data.currentViewData.Add(item);
+            }
+
             //激活等待圈
             SearchPr.IsActive = true;
             StorageFolder storageFolder = CurrentStorageItem.IStorageItem as StorageFolder;
             try
             {
                 QueryOptions queryOptions = new QueryOptions() { ApplicationSearchFilter = sender.Text, FolderDepth = FolderDepth.Deep };
-                currentView.Clear();
+
                 var res = storageFolder.CreateItemQueryWithOptions(queryOptions);
                 var search = await res.GetItemsAsync();
-
+                Data.currentViewData.Clear();
                 foreach (var sf in search)
                 {
                     StorageItem storageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPC, DisplayName = sf.Name, IStorageItem = sf, Path = sf.Path };
-                    currentView.Add(storageItem);
+                    Data.currentViewData.Add(storageItem);
                 }
             }
             catch (Exception)
@@ -907,6 +1001,27 @@ namespace Explorer
             SearchPr.IsActive = false;
         }
 
+        private async void SearchTB_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+        {
+            try
+            {
+                var a = await index.Queue(CurrentStorageItem.IStorageItem as StorageFolder, sender.Text);
+
+                foreach (var item in a)
+                {
+                    if (item.IStorageItem.Name.Contains(sender.Text))
+                    {
+                        sender.Items.Add(item.IStorageItem.Name);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+
+
+            }
+
+        }
         #region  文件操作
 
         /// <summary>
@@ -994,7 +1109,7 @@ namespace Explorer
             //遍历选中项，添加到剪贴板
             foreach (StorageItem item in Selected)
             {
-                currentView.Remove(item);
+                Data.currentViewData.Remove(item);
 
             }
 
@@ -1011,7 +1126,7 @@ namespace Explorer
             };
             dataPackage.SetStorageItems(list);
             Clipboard.SetContent(dataPackage);
-            currentView.Remove(Selected);
+            Data.currentViewData.Remove(Selected);
         }
 
         //删除文件
@@ -1021,7 +1136,7 @@ namespace Explorer
             {
                 SearchPr.IsActive = true;
                 await sender.IStorageItem.DeleteAsync(storageDeleteOption);
-                currentView.Remove(sender);
+                Data.currentViewData.Remove(sender);
             }
             catch (Exception ex)
             {
@@ -1036,14 +1151,14 @@ namespace Explorer
         private async Task DelFile(IList<StorageItem> sender, StorageDeleteOption storageDeleteOption)
         {
             int len = sender.Count;
-            for (int i = 0; i <len; i++)
+            for (int i = 0; i < len; i++)
             {
                 var item = sender[0];
                 try
                 {
                     SearchPr.IsActive = true;
                     await item.IStorageItem.DeleteAsync(storageDeleteOption);
-                    currentView.Remove(item);
+                    Data.currentViewData.Remove(item);
                 }
                 catch (Exception ex)
                 {
@@ -1135,7 +1250,7 @@ namespace Explorer
                     await UnPinFile(item);
                     if (CurrentStorageItem.SpecialPath == SpecialPath.Quick)
                     {
-                        currentView.Remove(item);
+                        Data.currentViewData.Remove(item);
                     }
 
                 }
@@ -1185,7 +1300,7 @@ namespace Explorer
 
                         //在视图添加文件
                         StorageItem storageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPC, DisplayName = item.Name, IStorageItem = item, Path = item.Path };
-                        currentView.Add(storageItem);
+                        Data.currentViewData.Add(storageItem);
                     }
                     catch (Exception ex)
                     {
@@ -1256,6 +1371,27 @@ namespace Explorer
         #endregion
 
         #region 上下文菜单
+        private async void EmailShare_Click(object sender, RoutedEventArgs e)
+        {
+            var t = sender as MenuFlyoutItem;
+            var s = t.Tag as StorageItem;
+
+            var emailMessage = new Windows.ApplicationModel.Email.EmailMessage();
+            emailMessage.Attachments.Add(new Windows.ApplicationModel.Email.EmailAttachment(s.IStorageItem.Name, (s.IStorageItem as StorageFile)));
+            await Windows.ApplicationModel.Email.EmailManager.ShowComposeNewEmailAsync(emailMessage);
+
+        }
+
+        private void WifiShare_Click(object sender, RoutedEventArgs e)
+        {
+
+            var t = sender as MenuFlyoutItem;
+            var s = t.Tag as StorageItem;
+
+            WifiShare.Visibility = Visibility.Visible;
+            WifiShare.StorageItem = s;
+
+        }
 
 
         /// <summary>
@@ -1612,9 +1748,9 @@ namespace Explorer
             {
                 var t = sender as Rename;
                 var s = t.Tag as StorageItem;
-                int i = currentView.IndexOf(s);
-                currentView.Remove(s);
-                currentView.Insert(i, s);
+                int i = Data.currentViewData.IndexOf(s);
+                Data.currentViewData.Remove(s);
+                Data.currentViewData.Insert(i, s);
             }
             catch (Exception)
             {
@@ -1681,7 +1817,7 @@ namespace Explorer
             SelectedItemCount.Text = String.Format(ResourceLoader.GetForCurrentView("Resources").GetString("SelectItems"), SelectedItems.Count.ToString());
 
             //根据文件选中数量和类型确定按钮是否工作
-            if (CurrentStorageItem == null || CurrentStorageItem.SpecialPath == SpecialPath.ThisPCRoot || IsNewEnable == false || CurrentStorageItem.SpecialPath == SpecialPath.Quick)
+            if (SelectedItem == null || SelectedItem.SpecialPath == SpecialPath.ThisPCRoot || IsNewEnable == false || SelectedItem.SpecialPath == SpecialPath.Quick)
             {
                 ApbCopy.IsEnabled = false;
                 ApbCut.IsEnabled = false;
@@ -1836,7 +1972,7 @@ namespace Explorer
         {
             var newFolder = await (CurrentStorageItem.IStorageItem as StorageFolder).CreateFolderAsync("新建文件夹", CreationCollisionOption.GenerateUniqueName);
             var newone = new StorageItem() { SpecialPath = SpecialPath.ThisPC, IStorageItem = newFolder, Path = newFolder.Path, DisplayName = newFolder.DisplayName };
-            currentView.Add(newone);
+            Data.currentViewData.Add(newone);
             await RenameStorageItem(newone);
         }
 
@@ -1844,7 +1980,7 @@ namespace Explorer
         {
             var newText = await (CurrentStorageItem.IStorageItem as StorageFolder).CreateFileAsync("新建文本文件.txt", CreationCollisionOption.GenerateUniqueName);
             var newone = new StorageItem() { SpecialPath = SpecialPath.ThisPC, IStorageItem = newText, Path = newText.Path, DisplayName = newText.DisplayName };
-            currentView.Add(newone);
+            Data.currentViewData.Add(newone);
             await RenameStorageItem(newone);
         }
         #endregion
@@ -2098,7 +2234,7 @@ namespace Explorer
             {
                 var newFolder = await (CurrentStorageItem.IStorageItem as StorageFolder).CreateFolderAsync("新建文件夹", CreationCollisionOption.GenerateUniqueName);
                 var newone = new StorageItem() { SpecialPath = SpecialPath.ThisPC, DisplayName = newFolder.DisplayName, IStorageItem = newFolder, Path = newFolder.Path };
-                currentView.Add(newone);
+                Data.currentViewData.Add(newone);
                 await RenameStorageItem(newone);
             }
             catch (Exception)
@@ -2277,7 +2413,7 @@ namespace Explorer
             }
         }
 
-        private void dataGrid_Sorting(object sender, Microsoft.Toolkit.Uwp.UI.Controls.DataGridColumnEventArgs e)
+        private void dataGrid_Sorting(object sender, DataGridColumnEventArgs e)
         {
             if (e.Column.SortDirection == null || e.Column.SortDirection == DataGridSortDirection.Descending)
             {
@@ -2286,35 +2422,35 @@ namespace Explorer
                 if (e.Column.Tag.ToString() == "Name")
                 {
                     //Implement ascending sort on the column "Range" using LINQ
-                    currentView = new ObservableCollection<StorageItem>(from item in currentView
-                                                                        orderby item.DisplayName ascending
-                                                                        select item);
-                    dataGrid.ItemsSource = currentView;
+                    Data.currentViewData = new ObservableCollection<StorageItem>(from item in Data.currentViewData
+                                                                                 orderby item.DisplayName ascending
+                                                                                 select item);
+                    dataGrid.ItemsSource = Data.currentViewData;
 
                 }
                 else if (e.Column.Tag.ToString() == "Size")
                 {
-                    currentView = new ObservableCollection<StorageItem>(from item in currentView
-                                                                        orderby item.Size ascending
-                                                                        select item);
+                    Data.currentViewData = new ObservableCollection<StorageItem>(from item in Data.currentViewData
+                                                                                 orderby item.Size ascending
+                                                                                 select item);
 
-                    dataGrid.ItemsSource = currentView;
+                    dataGrid.ItemsSource = Data.currentViewData;
                 }
                 else if (e.Column.Tag.ToString() == "MDate")
                 {
-                    currentView = new ObservableCollection<StorageItem>(from item in currentView
-                                                                        orderby item.MDate ascending
-                                                                        select item);
+                    Data.currentViewData = new ObservableCollection<StorageItem>(from item in Data.currentViewData
+                                                                                 orderby item.MDate ascending
+                                                                                 select item);
 
-                    dataGrid.ItemsSource = currentView;
+                    dataGrid.ItemsSource = Data.currentViewData;
                 }
                 else if (e.Column.Tag.ToString() == "Type")
                 {
-                    currentView = new ObservableCollection<StorageItem>(from item in currentView
-                                                                        orderby item.Type ascending
-                                                                        select item);
+                    Data.currentViewData = new ObservableCollection<StorageItem>(from item in Data.currentViewData
+                                                                                 orderby item.Type ascending
+                                                                                 select item);
 
-                    dataGrid.ItemsSource = currentView;
+                    dataGrid.ItemsSource = Data.currentViewData;
                 }
             }
             else
@@ -2324,40 +2460,107 @@ namespace Explorer
                 if (e.Column.Tag.ToString() == "Name")
                 {
                     //Implement ascending sort on the column "Range" using LINQ
-                    currentView = new ObservableCollection<StorageItem>(from item in currentView
-                                                                        orderby item.DisplayName descending
-                                                                        select item);
-                    dataGrid.ItemsSource = currentView;
+                    Data.currentViewData = new ObservableCollection<StorageItem>(from item in Data.currentViewData
+                                                                                 orderby item.DisplayName descending
+                                                                                 select item);
+                    dataGrid.ItemsSource = Data.currentViewData;
 
                 }
                 else if (e.Column.Tag.ToString() == "Size")
                 {
-                    currentView = new ObservableCollection<StorageItem>(from item in currentView
-                                                                        orderby item.Size descending
-                                                                        select item);
+                    Data.currentViewData = new ObservableCollection<StorageItem>(from item in Data.currentViewData
+                                                                                 orderby item.Size descending
+                                                                                 select item);
 
-                    dataGrid.ItemsSource = currentView;
+                    dataGrid.ItemsSource = Data.currentViewData;
                 }
                 else if (e.Column.Tag.ToString() == "MDate")
                 {
-                    currentView = new ObservableCollection<StorageItem>(from item in currentView
-                                                                        orderby item.MDate descending
-                                                                        select item);
+                    Data.currentViewData = new ObservableCollection<StorageItem>(from item in Data.currentViewData
+                                                                                 orderby item.MDate descending
+                                                                                 select item);
 
-                    dataGrid.ItemsSource = currentView;
+                    dataGrid.ItemsSource = Data.currentViewData;
                 }
                 else if (e.Column.Tag.ToString() == "Type")
                 {
-                    currentView = new ObservableCollection<StorageItem>(from item in currentView
-                                                                        orderby item.Type descending
-                                                                        select item);
+                    Data.currentViewData = new ObservableCollection<StorageItem>(from item in Data.currentViewData
+                                                                                 orderby item.Type descending
+                                                                                 select item);
 
-                    dataGrid.ItemsSource = currentView;
+                    dataGrid.ItemsSource = Data.currentViewData;
                 }
 
             }
         }
 
+
+
+        private void StackPanel_ManipulationCompleted_1(object sender, Windows.UI.Xaml.Input.ManipulationCompletedRoutedEventArgs e)
+        {
+            if (e.Cumulative.Scale > 1.1)
+            {
+                var st = sender as StackPanel;
+                var si = st.Tag as StorageItem;
+                preview.Visibility = Visibility.Visible;
+                preview.StorageItem = si;
+                e.Handled = true;
+            }
+        }
+
+        private async void AppBarButton_Click_3(object sender, RoutedEventArgs e)
+        {
+            CoreApplicationView newView = CoreApplication.CreateNewView();
+            int newViewId = 0;
+            await newView.Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+            {
+                Frame frame = new Frame();
+                frame.Navigate(typeof(FilesLocker), newView);
+                Window.Current.Content = frame;
+                // You have to activate the window in order to show it later.
+                Window.Current.Activate();
+                newViewId = ApplicationView.GetForCurrentView().Id;
+
+            });
+            bool viewShown = await ApplicationViewSwitcher.TryShowAsStandaloneAsync(newViewId);
+
+        }
+
+        private void AppInfoButton_Click(object sender, RoutedEventArgs e)
+        {
+            Info.Visibility = Visibility.Collapsed;
+        }
+
+        private StoreContext context = null;
+
+        public void GetRemainingBalance()
+        {
+           
+
+            if (Settings.IsVIP)
+            {
+                ADSe.Visibility = Visibility.Collapsed;
+                VIPBT.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void AppBarButton_Click_4(object sender, RoutedEventArgs e)
+        {
+            var launcher = Microsoft.Services.Store.Engagement.StoreServicesFeedbackLauncher.GetDefault();
+            await launcher.LaunchAsync();
+        }
+
+        private void AppBarButton_Click_5(object sender, RoutedEventArgs e)
+        {
+            about.Visibility = Visibility.Visible;
+            about.Load();
+        }
+
+        private void GetVIP(object sender, RoutedEventArgs e)
+        {
+            Store.Visibility = Visibility.Visible;
+            Store.GetAppInfo();
+        }
     }
 }
 

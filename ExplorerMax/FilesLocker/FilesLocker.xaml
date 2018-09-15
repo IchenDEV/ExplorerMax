@@ -1,0 +1,60 @@
+﻿<Page
+    x:Class="Explorer.FilesLocker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Explorer"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:storage="using:Windows.Storage"
+    mc:Ignorable="d"
+ Loaded="Page_Loaded"
+    Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}">
+    <Page.Resources>
+        <ResourceDictionary>
+            <local:LockerLogo x:Key="Logo"/>
+            <local:LockerSize x:Key="Size"/>
+        </ResourceDictionary>
+    </Page.Resources>
+    <Grid>
+        <ProgressRing x:Name="PR"/>
+        <Image Source="/Assets/FilesLocker/Lock.png"  Height="200" Width="200" HorizontalAlignment="Center" VerticalAlignment="Top"  Margin="100"/>
+
+        <ListView x:Name="sf" Margin="10,300,10,10" ItemsSource="{x:Bind Files}" >
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="storage:StorageFile">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"></ColumnDefinition>
+                            <ColumnDefinition ></ColumnDefinition>
+                            <ColumnDefinition Width="70"></ColumnDefinition>
+                            <ColumnDefinition Width="50"></ColumnDefinition>
+                            <ColumnDefinition Width="50"></ColumnDefinition>
+                            <ColumnDefinition Width="50"></ColumnDefinition>
+                            <ColumnDefinition Width="50"></ColumnDefinition>
+                        </Grid.ColumnDefinitions>
+                        <Image Source="{x:Bind Name ,Converter={StaticResource Logo},Mode=OneWay}"/>
+                        <TextBlock Text="{x:Bind Name}" Grid.Column="1" HorizontalAlignment="Center" FontSize="16" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Bind Path,Converter={StaticResource Size},Mode=OneWay}" Grid.Column="2" HorizontalAlignment="Center" FontSize="16" VerticalAlignment="Center"/>
+                        <AppBarButton LabelPosition="Collapsed" Grid.Column="3" Icon="SetLockScreen" Tag="{x:Bind Name}" Click="AppBarButton_Click_2"/>
+                        <AppBarButton LabelPosition="Collapsed" Grid.Column="4" Icon="Delete" Tag="{x:Bind Name}" Click="AppBarButton_Click_1"/>
+                        <AppBarButton LabelPosition="Collapsed" Grid.Column="5" Icon="Share" Tag="{x:Bind Name}" Click="AppBarButton_Click_0"/>
+                        <AppBarButton LabelPosition="Collapsed" Grid.Column="6" Icon="Save" Tag="{x:Bind Name}" Click="AppBarButton_Click_4"/>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        <Grid CornerRadius="30"  Height="75" Margin="50" HorizontalAlignment="Center" VerticalAlignment="Bottom" >
+            <StackPanel Orientation="Horizontal">
+                <AppBarButton x:Name="AddButton" Icon="Add" LabelPosition="Collapsed" HorizontalAlignment="Center"  VerticalAlignment="Center" Click="AddButton_Click" />
+                <AppBarButton x:Name="ReButton" Icon="Refresh" LabelPosition="Collapsed" HorizontalAlignment="Center"  VerticalAlignment="Center" Click="ReButton_Click" />
+                <AppBarButton x:Name="ImportButton" Icon="Import" LabelPosition="Collapsed" HorizontalAlignment="Center"  VerticalAlignment="Center" Click="ImportButton_Click" />
+            </StackPanel>
+
+
+
+        </Grid>
+        <Grid CornerRadius="30" x:Name="DPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Background="{ThemeResource SystemControlAcrylicElementMediumHighBrush}" Padding="20" >
+            <AppBarButton Icon="Cancel" HorizontalAlignment="Right" Margin="0,5,5,0" Click="AppBarButton_Click"  />
+        </Grid>
+    </Grid>
+</Page>

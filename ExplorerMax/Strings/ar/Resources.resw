@@ -309,4 +309,70 @@
   <data name="PasteASTxt.Text" xml:space="preserve">
     <value>Paste text to txt</value>
   </data>
+  <data name="AFile.Text" xml:space="preserve">
+    <value>أضافه ملف</value>
+  </data>
+  <data name="BrowseBT.Content" xml:space="preserve">
+    <value>تصفح</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>إلغاء الأمر</value>
+  </data>
+  <data name="Del" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="DElORFIle" xml:space="preserve">
+    <value>حذف الملف الأصلي</value>
+  </data>
+  <data name="EncryAlgon.Header" xml:space="preserve">
+    <value>أسلوب التشفير</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>ملف</value>
+  </data>
+  <data name="FindSameName" xml:space="preserve">
+    <value>البحث عن ملف بنفس الاسم</value>
+  </data>
+  <data name="GUN" xml:space="preserve">
+    <value>إنشاء رقم التسلسل</value>
+  </data>
+  <data name="inputPass.Header" xml:space="preserve">
+    <value>ادخل كلمه المرور</value>
+  </data>
+  <data name="inputPassAG.Header" xml:space="preserve">
+    <value>ادخل كلمه المرور مره أخرى</value>
+  </data>
+  <data name="Locker.Label" xml:space="preserve">
+    <value>ملف التشفير مجلس الوزراء</value>
+  </data>
+  <data name="LockMYFIle.Content" xml:space="preserve">
+    <value>🔒 التشفير</value>
+  </data>
+  <data name="pass.Header" xml:space="preserve">
+    <value>كلمه المرور</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>استبدال</value>
+  </data>
+  <data name="ST.Content" xml:space="preserve">
+    <value>تم الحفظ في</value>
+  </data>
+  <data name="Tip" xml:space="preserve">
+    <value>نصائح</value>
+  </data>
+  <data name="UlockBT.Content" xml:space="preserve">
+    <value>فتح 🔓</value>
+  </data>
+  <data name="UMF.Text" xml:space="preserve">
+    <value>فتح الملفات</value>
+  </data>
+  <data name="AppInfo.Text" xml:space="preserve">
+    <value>现在老用户（安装多于88天）和频繁使用用户（启动超过500次）的用户可以享受免广告特权。</value>
+  </data>
+  <data name="buybt.Content" xml:space="preserve">
+    <value>شراء/استئناف VIP</value>
+  </data>
+  <data name="MShareW.Text" xml:space="preserve">
+    <value>مشاركه مع LAN</value>
+  </data>
 </root>

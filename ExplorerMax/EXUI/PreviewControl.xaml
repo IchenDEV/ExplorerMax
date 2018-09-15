@@ -7,12 +7,19 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
     d:DesignHeight="300"
-    d:DesignWidth="400" KeyUp="UserControl_KeyUp" MinHeight="300" Loaded="UserControl_Loaded">
+    d:DesignWidth="400" KeyUp="UserControl_KeyUp" MinHeight="300" Loaded="UserControl_Loaded" ManipulationMode="Scale" ManipulationCompleted="UserControl_ManipulationCompleted">
     <UserControl.Resources>
         <AcrylicBrush x:Key="ControlAcrylicEleBrush" BackgroundSource="Backdrop" TintColor="{StaticResource SystemChromeAltHighColor}" TintOpacity="0.30" FallbackColor="{StaticResource SystemChromeMediumColor}" />
+        <Storyboard x:Name="sb">
+            <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleX" From="0.1" To="1" EnableDependentAnimation="True" Duration="0:0:1" SpeedRatio="10"/>
+            <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleY" From="0.1" To="1" EnableDependentAnimation="True" Duration="0:0:1" SpeedRatio="10"/>
+        </Storyboard>
     </UserControl.Resources>
 
-    <Grid Background="{StaticResource ControlAcrylicEleBrush}">
+    <Grid Background="{StaticResource ControlAcrylicEleBrush}" RenderTransformOrigin="0.5,0.5">
+        <Grid.RenderTransform>
+            <CompositeTransform x:Name="TRan" ScaleX="0.1" ScaleY="0.1"/>
+        </Grid.RenderTransform>
         <AppBarButton Icon="Cancel" HorizontalAlignment="Right" Click="AppBarButton_Click" />
         <AppBarButton x:Name="ABlock"  HorizontalAlignment="Right" Click="AppBarLock_Click" Icon="Pin" Margin="0,60,0,0" />
         <ScrollViewer Margin="100,100,100,0">

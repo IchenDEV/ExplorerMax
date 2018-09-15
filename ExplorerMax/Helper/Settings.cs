@@ -80,8 +80,8 @@ namespace Explorer
                    uint ans= (uint)localObjectStorageHelper.Read<int>(keySimpleObject);
                     if (ans <= 0)
                     {
-                        localObjectStorageHelper.Save(keySimpleObject, 10);
-                        return 10;
+                        localObjectStorageHelper.Save(keySimpleObject, 15);
+                        return 15;
                     }
                     else
                     {
@@ -90,7 +90,7 @@ namespace Explorer
                 }
                 catch (Exception)
                 {
-                    return 10;
+                    return 15;
                 }
             }
             set
@@ -225,7 +225,30 @@ namespace Explorer
             }
         }
 
-    
-     
+       static  RoamingObjectStorageHelper roamingObjectStorageHelper = new RoamingObjectStorageHelper();
+
+        public static bool IsVIP
+        {
+            get
+            {
+                string keySimpleObject = "IsVIP";
+                try
+                {
+                    var bs = roamingObjectStorageHelper.Read<bool>(keySimpleObject);
+                    roamingObjectStorageHelper.Save(keySimpleObject, bs);
+                    return bs;
+                }
+                catch (Exception)
+                {
+                    roamingObjectStorageHelper.Save(keySimpleObject, false);
+                    return false;
+                }
+            }
+            set
+            {
+                string keySimpleObject = "IsVIP";
+                roamingObjectStorageHelper.Save(keySimpleObject, value);
+            }
+        }
     }
 }

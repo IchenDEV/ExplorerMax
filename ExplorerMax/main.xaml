@@ -7,6 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:Microsoft.Toolkit.Uwp.UI.Controls"
     xmlns:UI="using:Microsoft.Advertising.WinRT.UI"
+    xmlns:exui="using:Explorer.EXUI"
     mc:Ignorable="d"
      Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}" >
     <Page.Resources>
@@ -22,9 +23,9 @@
         <AcrylicBrush x:Key="ControlAcrylicEleBrush" BackgroundSource="Backdrop" TintColor="{StaticResource SystemChromeAltHighColor}" TintOpacity="0.30" FallbackColor="{StaticResource SystemChromeMediumColor}" />
         <AcrylicBrush x:Key="ControlAcrylicWindowBrushS2" BackgroundSource="HostBackdrop" TintColor="{StaticResource SystemChromeAltHighColor}" TintOpacity="0.82" FallbackColor="{StaticResource SystemChromeMediumColor}" />
         <DataTemplate x:Key="TreeViewItemDataTemplate">
-            <Grid  Height="16"  ContextFlyout="{StaticResource TreeItemFlyout}"  >
+            <Grid  Height="24"  ContextFlyout="{StaticResource TreeItemFlyout}"  >
 
-                <Image Height="16" Width="16" Source="{Binding Content ,Converter={StaticResource listLogo}}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                <controls:ImageEx Height="24" Width="24" Source="{Binding Content ,Converter={StaticResource listLogo}}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                 <TextBlock
                     Text="{Binding Content.DisplayName}"
                     HorizontalAlignment="Center"
@@ -58,47 +59,47 @@
         </Style>
 
         <DataTemplate x:Key="DVSingle" >
-            <StackPanel Padding="-2" Orientation="Horizontal"  HorizontalAlignment="Stretch" DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}" ContextFlyout="{StaticResource ItemFlyout}" Margin="0,0,-50,0">
-                <Border  Width="20" />
-                <Image Source="{Binding Converter={StaticResource listLogo}  ,Mode=OneWay}" Height="20" Width="20"/>
-                <TextBlock Text="{Binding DisplayName ,Mode=OneWay}" VerticalAlignment="Center" />
+            <StackPanel Padding="2" Orientation="Horizontal"  HorizontalAlignment="Stretch" DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}" ContextFlyout="{StaticResource ItemFlyout}" Margin="0,0,-50,0">
+                <Border  Width="32" />
+                <controls:ImageEx Source="{Binding Converter={StaticResource listLogo}  ,Mode=OneWay}" Height="32" Width="32"/>
+                <TextBlock Text="{Binding  Mode=OneWay ,Converter={StaticResource listText}}" VerticalAlignment="Center" />
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate  x:Key="GVSingle" >
-            <StackPanel  Width="105" DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}"  ContextFlyout="{StaticResource ItemFlyout}">
+            <StackPanel  Width="105" DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}"  ContextFlyout="{StaticResource ItemFlyout}" ManipulationMode="Scale" ManipulationCompleted="StackPanel_ManipulationCompleted_1">
               
-                <Image Height=" 100" Width="100" Source="{Binding Converter={StaticResource Logo} , ConverterParameter=128 ,Mode=OneWay}" />
+                <controls:ImageEx Height=" 100" Width="100" Source="{Binding Converter={StaticResource Logo} , ConverterParameter=64 ,Mode=OneWay}" />
                 <TextBlock Width="100"  Text="{Binding Mode=OneWay ,Converter={StaticResource listText}}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxLines="2" TextWrapping="Wrap"  />
     
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="GVLarge">
-            <StackPanel DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}"  ContextFlyout="{StaticResource ItemFlyout}">
+            <StackPanel DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}"  ContextFlyout="{StaticResource ItemFlyout}"  ManipulationMode="Scale" ManipulationCompleted="StackPanel_ManipulationCompleted_1">
                 
-                <Image Height=" 200" Width="200" Source="{Binding  Converter={StaticResource Logo} , ConverterParameter=256  ,Mode=OneWay}" />
-                <TextBlock x:Name="ReNameTB"   Text="{Binding  DisplayName ,Mode=OneWay}" VerticalAlignment="Center" HorizontalAlignment="Center"  />
+                <controls:ImageEx Height=" 200" Width="200" Source="{Binding  Converter={StaticResource Logo} , ConverterParameter=64  ,Mode=OneWay}" />
+                <TextBlock x:Name="ReNameTB"    Text="{Binding Mode=OneWay ,Converter={StaticResource listText}}" VerticalAlignment="Center" HorizontalAlignment="Center"  />
             
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="GVSmall">
-            <StackPanel DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}"  ContextFlyout="{StaticResource ItemFlyout}">
+            <StackPanel DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}"  ContextFlyout="{StaticResource ItemFlyout}"  ManipulationMode="Scale" ManipulationCompleted="StackPanel_ManipulationCompleted_1">
               
-                <Image Height=" 30" Width="30" Source="{Binding  Converter={StaticResource Logo} , ConverterParameter=32  ,Mode=OneWay}" />
-                <TextBlock x:Name="ReNameTB"   Text="{Binding  DisplayName ,Mode=OneWay}" VerticalAlignment="Center" HorizontalAlignment="Center"  />
+                <controls:ImageEx Height=" 32" Width="32" Source="{Binding  Converter={StaticResource Logo} , ConverterParameter=32  ,Mode=OneWay}" />
+                <TextBlock x:Name="ReNameTB"   Text="{Binding Mode=OneWay ,Converter={StaticResource listText}}" VerticalAlignment="Center" HorizontalAlignment="Center"  />
             
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="GVDrvice">
-            <StackPanel DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}" Orientation="Horizontal"  ContextFlyout="{StaticResource ItemFlyout}" Margin="2,-5,2,0">
-                <Image Height=" 64" Width="64" Source="{Binding  Converter={StaticResource Logo} , ConverterParameter=128  ,Mode=OneWay}" />
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Width="102"  Text="{Binding Mode=OneWay ,Converter={StaticResource listText}}" VerticalAlignment="Center" HorizontalAlignment="Left" MaxLines="2" TextWrapping="Wrap" FontSize="16"  />
+            <StackPanel DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}" Orientation="Horizontal"  ContextFlyout="{StaticResource ItemFlyout}" Margin="2,5,2,0" Padding="2,0,5,0">
+                <controls:ImageEx Height=" 64" Width="64" Source="{Binding  Converter={StaticResource Logo} , ConverterParameter=64  ,Mode=OneWay}" />
+                <StackPanel VerticalAlignment="Center" MinWidth="150" >
+                    <TextBlock Text="{Binding Mode=OneWay ,Converter={StaticResource listText}}" VerticalAlignment="Center" HorizontalAlignment="Left" MaxLines="1" TextWrapping="Wrap" FontSize="16"  />
                     <ProgressBar Value="{Binding Mode=OneWay ,Converter={StaticResource PerConverter}}" Height="12" Margin="0,2,0,2"/>
-                    <TextBlock Text="{Binding Mode=OneWay ,Converter={StaticResource DSSConverter}}" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="12"/>
+                    <TextBlock  Text="{Binding Mode=OneWay ,Converter={StaticResource DSSConverter}}" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="12"/>
                 </StackPanel>
             </StackPanel>
         </DataTemplate>
@@ -168,7 +169,19 @@
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
             </MenuFlyoutSubItem>
-            
+
+            <MenuFlyoutItem x:Uid="MShareW" Text="Share with LAN"  Click="WifiShare_Click" Tag="{Binding}" Visibility="{Binding Converter={StaticResource HashEnableConverter}}" >
+                <MenuFlyoutItem.Icon>
+                    <SymbolIcon Symbol="Switch"/>
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+
+            <MenuFlyoutItem x:Uid="MShareE" Text="Email"  Click="EmailShare_Click" Tag="{Binding}" Visibility="{Binding Converter={StaticResource HashEnableConverter}}" >
+                <MenuFlyoutItem.Icon>
+                    <SymbolIcon Symbol="Mail"/>
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+
             <MenuFlyoutItem x:Uid="MRename"  Text="重命名" Click="ReName_Click" Tag="{Binding}"   >
                 <MenuFlyoutItem.Icon>
                     <SymbolIcon Symbol="Rename"/>
@@ -297,21 +310,21 @@
         </Style>
     </Page.Resources>
 
-    <Grid>
+    <Grid x:Name="master">
         <Grid.Resources>
             <Storyboard x:Name="Openboard">
                 <DoubleAnimation
                     EnableDependentAnimation="True"
         Storyboard.TargetName="Header"
         Storyboard.TargetProperty="Height"
-        From="48" To="120" Duration="0:0:0.3"/>
+        From="48" To="124" Duration="0:0:0.3"/>
 
 
                 <DoubleAnimation
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbPin"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.2">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.2">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -320,7 +333,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbPin"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.2">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.2">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -330,7 +343,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbCopy"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -339,7 +352,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbCopy"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -349,7 +362,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbPaste"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -358,7 +371,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbPaste"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -368,7 +381,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbCut"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -377,7 +390,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbCut"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -387,7 +400,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbRename"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.4">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.4">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -396,7 +409,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbRename"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.4">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.4">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -406,7 +419,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbDel"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.4">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.4">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -415,7 +428,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbDel"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.4">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.4">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -425,7 +438,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbNewFolder"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -434,7 +447,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbNewFolder"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -444,7 +457,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbOpen"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -453,7 +466,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbOpen"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -463,7 +476,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbShare"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -472,7 +485,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbShare"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -482,7 +495,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbSelectAll"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -491,7 +504,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbSelectAll"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -501,7 +514,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbUnSelectAll"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -510,7 +523,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbUnSelectAll"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -520,7 +533,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbUnSelect"
         Storyboard.TargetProperty="Height"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -529,7 +542,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbUnSelect"
         Storyboard.TargetProperty="Width"
-        From="10" To="68" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="10" To="72" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -547,7 +560,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbPin"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.2">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.2">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -556,7 +569,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbPin"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.2">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.2">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -566,7 +579,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbCopy"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -575,7 +588,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbCopy"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -585,7 +598,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbPaste"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -594,7 +607,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbPaste"
         Storyboard.TargetProperty="Width"
-        From="68" To="110" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="72" To="110" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -604,7 +617,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbCut"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -613,7 +626,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbCut"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.3">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -623,7 +636,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbRename"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.4">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.4">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -632,7 +645,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbRename"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.4">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.4">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -642,7 +655,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbDel"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.4">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.4">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -651,7 +664,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbDel"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.4">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.4">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -661,7 +674,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbNewFolder"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -670,7 +683,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbNewFolder"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -680,7 +693,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbOpen"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -689,7 +702,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbOpen"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -699,7 +712,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbShare"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -708,7 +721,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbShare"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -718,7 +731,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbSelectAll"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -727,7 +740,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbSelectAll"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -737,7 +750,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbUnSelectAll"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -746,7 +759,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbUnSelectAll"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -756,7 +769,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbUnSelect"
         Storyboard.TargetProperty="Height"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -765,7 +778,7 @@
                     EnableDependentAnimation="True"
         Storyboard.TargetName="ApbUnSelect"
         Storyboard.TargetProperty="Width"
-        From="68" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
+        From="72" To="10" Duration="0:0:0.5" BeginTime="0:0:0.5">
                     <DoubleAnimation.EasingFunction>
                         <BackEase Amplitude="0.3" EasingMode="EaseInOut"/>
                     </DoubleAnimation.EasingFunction>
@@ -783,8 +796,8 @@
                 <PivotItem x:Uid="Home"  Header="主页" Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}" Margin="0,0,0,0" >
                     <ScrollViewer VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto">
                         <StackPanel   Orientation="Horizontal" >
-                            <AppBarButton x:Name="ApbPin" Icon="Pin" Label="Pin" VerticalAlignment="Center" Click="ApbPin_Click" IsEnabled="False" Height="0"/>
-                            <AppBarButton x:Uid="ApbCopy" x:Name="ApbCopy" Icon="Copy" Label="复制" VerticalAlignment="Center" IsEnabled="False" Click="ApbCopy_Click" AutomationProperties.HelpText="将文件复制到剪贴板" Height="0"/>
+                            <AppBarButton x:Name="ApbPin" Icon="Pin" Label="Pin" VerticalAlignment="Center" Click="ApbPin_Click" IsEnabled="False" LabelPosition="Default"/>
+                            <AppBarButton x:Uid="ApbCopy" x:Name="ApbCopy" Icon="Copy" Label="复制" VerticalAlignment="Center" IsEnabled="False" Click="ApbCopy_Click" AutomationProperties.HelpText="将文件复制到剪贴板" />
                             <AppBarButton x:Uid="ApbPaste"  x:Name="ApbPaste" Icon="Paste" Label="粘贴" VerticalAlignment="Center" IsEnabled="False" Click="ApbPaste_Click">
                             </AppBarButton>
                             <AppBarButton x:Uid="ApbCut" x:Name="ApbCut" Icon="Cut" Label="剪切" VerticalAlignment="Center" IsEnabled="False" Click="ApbCut_Click" AutomationProperties.HelpText="将项目移动到剪贴板"/>
@@ -835,7 +848,7 @@
                             <CheckBox x:Uid="MSCB"  MinHeight="20"  Margin="0,-2,0,-2" Content="项目复选框" Checked="CheckBox2_Checked" Unchecked="CheckBox2_Unchecked" Loaded="CheckBox2_Loaded" AutomationProperties.HelpText="使项目可以轻松选择多项"/>
                             <CheckBox  x:Uid="ExtName" MinHeight="20" Margin="0,-2,0,-2" Content="文件扩展名" Checked="CheckBox_Checked" Unchecked="CheckBox_Unchecked" Loaded="CheckBox_Loaded" AutomationProperties.HelpText="显示或隐藏添加到文件末尾，用于指示文件类型和格式的字符串"/>
                         </StackPanel>
-                        <!--<AppBarButton Icon="Setting" Label="设置" VerticalAlignment="Center"/>-->
+                        <AppBarButton x:Uid="Locker"  Icon="Library"  Label="Files Locker" VerticalAlignment="Center" Click="AppBarButton_Click_3"/>
                     </StackPanel>
 
                 </PivotItem>
@@ -847,8 +860,19 @@
         </Grid>
 
         <Grid  HorizontalAlignment="Stretch" Margin="0,0,0,0" Grid.RowSpan="1" Grid.Row="1" VerticalAlignment="Stretch" >
+            <Grid.Resources>
+                <Storyboard x:Name="Enterboard">
+                    <DoubleAnimation
+                    EnableDependentAnimation="True"
+        Storyboard.TargetName="DataRoot"
+        Storyboard.TargetProperty="Opacity"
+        From="0" To="1" Duration="0:0:0.2"/>
+                    </Storyboard>
+            </Grid.Resources>
+         
 
-            <Grid.ColumnDefinitions>
+
+                <Grid.ColumnDefinitions>
                 <ColumnDefinition MinWidth="50" Width="300" />
                 <ColumnDefinition MinWidth="100"/>
             </Grid.ColumnDefinitions>
@@ -864,12 +888,14 @@
                     <RowDefinition/>
                 </Grid.RowDefinitions>
                
-                <UI:AdControl ApplicationId="9mx2djrpdf10"
+                <UI:AdControl x:Name="ADSe" ApplicationId="9mx2djrpdf10"
+    
         AdUnitId="1100029821"
         HorizontalAlignment="Center"
         Height="250"
         VerticalAlignment="Bottom"
-        Width="300" Grid.Row="1"/>
+        Width="300" Grid.Row="1" />
+                <Button x:Name="VIPBT"  Grid.Row="1" Content="Get VIP"  VerticalAlignment="Bottom" Background="Transparent"  HorizontalAlignment="Stretch" Height="30" Click="GetVIP" />
                 <!--<UI:AdControl ApplicationId="3f83fe91-d6be-434d-a0ae-7351c5a997f1"
         AdUnitId="test"
         HorizontalAlignment="Center"
@@ -901,11 +927,12 @@
 
             </controls:GridSplitter>
 
-            <Grid ContextFlyout="{StaticResource BasicFlyout}"  Background="{ThemeResource  ControlAcrylicWindowBrushS2}" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="1" HorizontalAlignment="Stretch" Margin="0,-30,0,0" VerticalAlignment="Stretch" >
+            <Grid  x:Name="DataRoot" ContextFlyout="{StaticResource BasicFlyout}"  Background="{ThemeResource  ControlAcrylicWindowBrushS2}" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="1" HorizontalAlignment="Stretch" Margin="0,-30,0,0" VerticalAlignment="Stretch" >
                 <ScrollViewer Margin="10,0,10,-32" >
                     <StackPanel>
                         <Rectangle Fill="Transparent" Height="30" />
-                        <controls:AdaptiveGridView   x:Name="Gv" ItemsSource="{x:Bind currentView}" SelectionChanged="Gv_SelectionChanged" AllowDrop="True" IsTabStop="True" CanDragItems="True" SelectionMode="Extended" ItemTemplate="{StaticResource GVSingle}" Padding="10,0,10,0"  DragOver="Gv_DragOver" Drop="Gv_Drop" DragItemsStarting="Gv_DragItemsStarting" KeyDown="Gv_KeyDown" KeyUp="Gv_KeyUp"   />
+                        <controls:AdaptiveGridView   x:Name="Gv"  SelectionChanged="Gv_SelectionChanged" AllowDrop="True" IsTabStop="True" CanDragItems="True" SelectionMode="Extended" ItemTemplate="{StaticResource GVSingle}" Padding="10,0,10,0"  DragOver="Gv_DragOver" Drop="Gv_Drop" DragItemsStarting="Gv_DragItemsStarting" KeyDown="Gv_KeyDown" KeyUp="Gv_KeyUp"   />
+                        <Rectangle Fill="Transparent" Height="30" />
                     </StackPanel>
 
                 </ScrollViewer>
@@ -917,7 +944,7 @@
         CanUserReorderColumns="True"
         CanUserResizeColumns="True"
                                    Sorting="dataGrid_Sorting"
-       ItemsSource="{x:Bind currentView}"
+    
         AutoGenerateColumns="False"
         SelectionMode="Extended"
                                     
@@ -947,13 +974,13 @@
             </Grid>
 
             <!--导航栏-->
-            <Grid VerticalAlignment="Top"  Grid.ColumnSpan="2" HorizontalAlignment="Stretch" Background="{StaticResource ControlAcrylicEleBrush}" >
+            <Grid VerticalAlignment="Top"  Grid.ColumnSpan="2" HorizontalAlignment="Stretch" Background="{StaticResource ControlAcrylicEleBrush}" Grid.RowSpan="2" >
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="120"/>
                     <ColumnDefinition MinWidth="100"  />
                     <ColumnDefinition MinWidth="100" Width="200"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel  Orientation="Horizontal" Margin="0,0,0,0" Padding="0,0,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                <StackPanel Height="36"  Orientation="Horizontal" Margin="0,0,0,0" Padding="0,0,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Center">
 
                     <AppBarButton x:Name="BackAP" Icon="Back" Width="28" Margin="5,-5,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0,-10,0,0" Click="AppBarButton_Click" IsEnabled="False" >
                         <AppBarButton.ContextFlyout>
@@ -971,7 +998,7 @@
                     <AppBarButton Icon="Up" Width="28" Margin="5,-5,0,0" Click="UpFolderButton_Click"  IsEnabled="{x:Bind IsNewEnable ,Mode=OneWay}"/>
                 </StackPanel>
 
-                <local:PathAdv x:Name="PathADV" Grid.Column="1"  PathChanged="PathADV_PathChanged" />
+                <local:PathAdv x:Name="PathADV" Grid.Column="1" Height="36"  PathChanged="PathADV_PathChanged" />
 
                 <controls:GridSplitter
             Background="Transparent" 
@@ -988,7 +1015,7 @@
                     </controls:GridSplitter.RenderTransform>
 
                 </controls:GridSplitter>
-                <AutoSuggestBox x:Uid="Search"   x:Name="SearchTB" TextBoxStyle="{StaticResource TextBoxStyle1}" Grid.Column="2" QuerySubmitted="SearchTB_QuerySubmitted"  Margin="0,0,0,0" Height="36" QueryIcon="Find" PlaceholderText="搜索" FocusVisualSecondaryThickness="0,0,0,0" FocusVisualPrimaryThickness="0,0,0,0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                <AutoSuggestBox x:Uid="Search"   x:Name="SearchTB" TextBoxStyle="{StaticResource TextBoxStyle1}" Grid.Column="2" QuerySubmitted="SearchTB_QuerySubmitted"  Margin="0,0,0,0"  QueryIcon="Find" PlaceholderText="搜索" FocusVisualSecondaryThickness="0,0,0,0" FocusVisualPrimaryThickness="0,0,0,0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch" TextChanged="SearchTB_TextChanged" />
 
             </Grid>
 
@@ -1000,10 +1027,23 @@
                     <TextBlock  x:Name="SelectedItemCount" Margin="30,0,0,0"/>
 
                 </StackPanel>
-
+                <AppBarButton x:Name="feedbackButton" FontFamily="Segoe MDL2 Assets" Content="&#xE939;" HorizontalAlignment="Right" FontSize="20" VerticalAlignment="Center" Margin="0,-5,0,0" Click="AppBarButton_Click_4"/>
+                <AppBarButton x:Name="aboutButton" Icon="ContactInfo" HorizontalAlignment="Right" FontSize="20" VerticalAlignment="Center" Margin="0,-5,100,0" Click="AppBarButton_Click_5"/>
             </Grid>
             <!--<Button Content="Test" Click="Button_Click" />-->
             <local:PreviewControl x:Name="preview" Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4"/>
+            
         </Grid>
+        <exui:WiFiShare x:Name="WifiShare" Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4"/>
+        <Grid CornerRadius="30" Padding="50" Height="300" Width="500"  x:Name="Info"  Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4" Background="{ThemeResource SystemControlAcrylicElementMediumHighBrush}">
+            <AppBarButton Icon="Cancel" HorizontalAlignment="Right" Click="AppInfoButton_Click" />
+            <StackPanel>
+                <SymbolIcon Symbol="MapPin" Width="100" Height="100"/>
+                <TextBlock MaxLines="10" x:Uid="AppInfo" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"  TextWrapping="Wrap"/>
+            </StackPanel>
+ 
+        </Grid>
+        <exui:Store x:Name="Store" Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4"  Done="GetRemainingBalance"/>
+        <exui:About x:Name="about" Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4"/>
     </Grid>
 </Page>

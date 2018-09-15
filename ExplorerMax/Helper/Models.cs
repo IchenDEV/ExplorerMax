@@ -1,8 +1,14 @@
 ﻿using Explorer.Helper;
+using Microsoft.Toolkit.Collections;
+using Microsoft.Toolkit.Uwp.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
 using Windows.ApplicationModel.Core;
 using Windows.Storage;
 
@@ -21,9 +27,13 @@ namespace Explorer
         #region 用于数据绑定更新
         public event PropertyChangedEventHandler PropertyChanged = delegate { };
 
-        public void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        public async  void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
-            this.PropertyChanged(this, new PropertyChangedEventArgs(propertyName));
+            int returnedFromUIThread = await DispatcherHelper.ExecuteOnUIThreadAsync<int>(() =>
+            {
+                this.PropertyChanged(this, new PropertyChangedEventArgs(propertyName));
+                return 1;
+            });
         }
         #endregion
         private IStorageItem _iStorageItem;
@@ -90,11 +100,31 @@ namespace Explorer
 
     }
 
-    public class Disk: StorageItem
+    public class Disk : StorageItem
     {
-    public    Int64 FreeSpace { get; set; }
-   public    Int64 Capacity { get; set; }
+        public Int64 FreeSpace { get; set; }
+        public Int64 Capacity { get; set; }
     }
+
+
+    public class StorageItemSource : IIncrementalSource<StorageItem>
+    {
+      
+        public async Task<IEnumerable<StorageItem>> GetPagedItemsAsync(int pageIndex, int pageSize, CancellationToken cancellationToken = default(CancellationToken))
+        {
+            // Gets items from the collection according to pageIndex and pageSize parameters.
+            var result = (from p in Data.currentViewData
+                          select p).Skip(pageIndex * pageSize).Take(pageSize);
+
+            // Simulates a longer request...
+            await Task.Delay(500);
+
+            return result;
+        }
+
+    }
+
+
 
     public class FileCopyModel
     {
@@ -107,5 +137,9 @@ namespace Explorer
         public IStorageItem Sourec { get; set; }
         public List<Hash> HashType { get; set; }
         public CoreApplicationView ApplicationView { get; set; }
+    }
+    public static class Data
+    {
+        public static ObservableCollection<StorageItem> currentViewData = new ObservableCollection<StorageItem>();
     }
 }

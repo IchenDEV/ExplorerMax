@@ -1,0 +1,43 @@
+﻿<UserControl 
+    x:Class="Explorer.AddMyLockFile"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:PC_Master"
+     xmlns:controls="using:Microsoft.Toolkit.Uwp.UI.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    d:DesignHeight="300"
+    d:DesignWidth="400"
+    MinWidth="300"
+    Loaded="UserControl_Loaded"  >
+
+    <Grid Margin="15" Background="{ThemeResource SystemControlAcrylicElementMediumHighBrush}"  CornerRadius="26" >
+        <Grid x:Name="ProgressPanel" Visibility="Collapsed" >
+            <controls:RadialProgressBar Thickness="10" Value="{x:Bind sm.EnProgress,Mode=OneWay}" Maximum="100" Margin="20"  Height="250" Width="250" MinHeight="100" MinWidth="100"></controls:RadialProgressBar>
+            <TextBlock Text="{x:Bind sm.EnProgress,Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="48"></TextBlock>
+        </Grid>
+      
+        <StackPanel x:Name="configPanel">
+            <TextBlock x:Uid="AFile" Text="Add File" HorizontalAlignment="Center" FontSize="22" FontWeight="Bold"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock x:Name="FileNameTB" HorizontalAlignment="Center" MaxWidth="150" VerticalAlignment="Center"/>
+                <Button x:Uid="BrowseBT" Content="Browse" Click="Button_Click_1" Margin="0,20,0,0"/>
+            </StackPanel>
+
+            <ComboBox x:Uid="EncryAlgon"  Header="Encryption algorithm" SelectedIndex="0" HorizontalAlignment="Center"  Margin="0,16,0,0" >
+                <ComboBoxItem Content="ASE(Suggest)"></ComboBoxItem>
+          
+            </ComboBox>
+            
+            <TextBox x:Uid="inputPass" x:Name="Password" InputScope="Password"  Header="Input your password" Margin="0,10,0,0" />
+            <PasswordBox x:Uid="inputPassAG"  InputScope="Password"  Header="Input your password again"  Margin="0,10,0,0" PasswordChanged="PasswordBox_PasswordChanged" />
+
+            <!--<ToggleButton Content="Using Windows Hello" x:Name="PassportSignInButton"/>-->
+            <Button x:Uid="LockMYFIle"  x:Name="XLock" Content="Lock my file 🔒" Click="Button_Click" IsEnabled="False" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+            
+        </StackPanel>
+        
+ 
+    </Grid>
+</UserControl>

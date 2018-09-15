@@ -309,4 +309,70 @@
   <data name="PasteASTxt.Text" xml:space="preserve">
     <value>Paste text to txt</value>
   </data>
+  <data name="AFile.Text" xml:space="preserve">
+    <value>Add File</value>
+  </data>
+  <data name="BrowseBT.Content" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Del" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DElORFIle" xml:space="preserve">
+    <value>Delete original file</value>
+  </data>
+  <data name="EncryAlgon.Header" xml:space="preserve">
+    <value>Encryption method</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="FindSameName" xml:space="preserve">
+    <value>Find file with same name</value>
+  </data>
+  <data name="GUN" xml:space="preserve">
+    <value>Generate Sequence Number</value>
+  </data>
+  <data name="inputPass.Header" xml:space="preserve">
+    <value>Enter password</value>
+  </data>
+  <data name="inputPassAG.Header" xml:space="preserve">
+    <value>Enter the password once again</value>
+  </data>
+  <data name="Locker.Label" xml:space="preserve">
+    <value>Encryption Cabinet</value>
+  </data>
+  <data name="LockMYFIle.Content" xml:space="preserve">
+    <value>Encryption 🔒</value>
+  </data>
+  <data name="pass.Header" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="ST.Content" xml:space="preserve">
+    <value>Saved to</value>
+  </data>
+  <data name="Tip" xml:space="preserve">
+    <value>Tips</value>
+  </data>
+  <data name="UlockBT.Content" xml:space="preserve">
+    <value>Unlock 🔓</value>
+  </data>
+  <data name="UMF.Text" xml:space="preserve">
+    <value>Unlocking files</value>
+  </data>
+  <data name="AppInfo.Text" xml:space="preserve">
+    <value>现在老用户（安装多于88天）和频繁使用用户（启动超过500次）的用户可以享受免广告特权。</value>
+  </data>
+  <data name="buybt.Content" xml:space="preserve">
+    <value>Buy/Resume VIP</value>
+  </data>
+  <data name="MShareW.Text" xml:space="preserve">
+    <value>Share with LAN</value>
+  </data>
 </root>

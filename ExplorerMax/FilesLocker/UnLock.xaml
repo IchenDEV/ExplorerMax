@@ -1,0 +1,35 @@
+﻿<UserControl
+    x:Class="Explorer.UnLock"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:Microsoft.Toolkit.Uwp.UI.Controls"
+    mc:Ignorable="d"
+    d:DesignHeight="300"
+    d:DesignWidth="400">
+    <Grid Margin="16">
+        <Grid x:Name="ProgressPanel" Visibility="Collapsed" >
+            <controls:RadialProgressBar x:Name="pr" Thickness="10" Value="{x:Bind smLock.DeProgress,Mode=OneWay}" Maximum="100" Margin="20"  MaxHeight="250" MaxWidth="250" MinHeight="100" MinWidth="100"></controls:RadialProgressBar>
+            <TextBlock x:Name="tbs" Text="{x:Bind smLock.DeProgress,Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="48"></TextBlock>
+        </Grid>
+       
+
+            <Grid x:Name="config">
+            <StackPanel  >
+                <TextBlock x:Uid="UMF" Text="Unlock My File" Margin="5,10,5,10" HorizontalAlignment="Center" FontSize="24" FontWeight="Bold" />
+                <TextBox  x:Uid="pass" x:Name="Pass" Header="Password" Margin="5,10,5,0" />
+                <StackPanel Orientation="Vertical" Margin="5,0,5,0" HorizontalAlignment="Center">
+                    <Button x:Uid="ST" Content="Save to" Click="Button_Click_1" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                    <ScrollViewer>
+                        <TextBlock x:Name="save" HorizontalAlignment="Center" FontSize="16" MinWidth="0"/>
+                    </ScrollViewer>
+                </StackPanel>
+
+                <Button x:Name="ulBT" x:Uid="UlockBT"  Content="Unlock 🔓" Click="Button_Click" HorizontalAlignment="Center" Margin="0,10,0,0" IsEnabled="False"/>
+        </StackPanel>
+    </Grid>
+         
+    </Grid>
+
+</UserControl>

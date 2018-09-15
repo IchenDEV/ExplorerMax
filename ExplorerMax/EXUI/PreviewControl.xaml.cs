@@ -4,6 +4,7 @@ using Explorer.Helper;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -28,7 +29,7 @@ namespace Explorer
         public StorageItem StorageItem
         {
             get => _storageItem;
-            set { _storageItem = value; LoadFile(); }
+            set { _storageItem = value;sb.Begin(); LoadFile(); }
         }
 
         public PreviewControl()
@@ -278,6 +279,9 @@ namespace Explorer
                         case ".dwg":
                             CADLoad();
                             break;
+                        case ".zip":
+                            ZIPLoad(sf);
+                            break;
                         default:
                             StorageItemThumbnail stream;
                             if (StorageItem.IStorageItem is StorageFile)
@@ -331,6 +335,24 @@ namespace Explorer
                 LoadFaild();
             }
         }
+
+        private async Task ZIPLoad(StorageFile sf)
+        {
+            var s = await sf.OpenStreamForReadAsync();
+            ZipArchive zipArchive = new ZipArchive(s, ZipArchiveMode.Read);
+
+            ListView listView = new ListView();
+            List<string> sa = new List<string>();
+            foreach (var item in zipArchive.Entries)
+            {
+                sa.Add(item.FullName + "\t" + item.CompressedLength + "\t" + item.Length);
+            }
+            listView.ItemsSource = sa;
+            GV.Children.Add(listView);
+
+        }
+
+
 
         private async Task LoadPDF(StorageFile sf)
         {
@@ -550,6 +572,15 @@ namespace Explorer
                 ABlock.Icon = new SymbolIcon(Symbol.UnPin);
             }
             isLocked = !isLocked;
+        }
+
+        private void UserControl_ManipulationCompleted(object sender, Windows.UI.Xaml.Input.ManipulationCompletedRoutedEventArgs e)
+        {
+            if (e.Cumulative.Scale <0.6)
+            {
+                this.Visibility = Visibility.Collapsed;
+                e.Handled = true;
+            }
         }
     }
 }

@@ -5,9 +5,11 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Windows.ApplicationModel.Core;
+using Windows.ApplicationModel.Resources;
 using Windows.Storage;
 using Windows.Storage.Streams;
 using Windows.UI.Notifications;
+using Windows.UI.Popups;
 
 namespace Explorer
 {
@@ -56,7 +58,7 @@ namespace Explorer
 
                 new AdaptiveProgressBar()
                 {
-                    Title = "Copy",
+                    Title =  ResourceLoader.GetForCurrentView("Resources").GetString("MCopy.Text"),
                     Value = new BindableProgressBarValue("progressValue"),
                     ValueStringOverride =new BindableString("progressValueString"),
                     Status =new BindableString("progressStatus")
@@ -89,7 +91,7 @@ namespace Explorer
             ToastNotificationManager.CreateToastNotifier().Show(toast);
         }
 
-        public void UpdateProgress()
+        public async Task UpdateProgress()
         {
             // Construct a NotificationData object;
             string tag = Source.Path;
@@ -105,12 +107,13 @@ namespace Explorer
             // Assign new values
             // Note that you only need to assign values that changed. In this example
             // we don't assign progressStatus since we don't need to change it
-            data.Values["progressValue"] = (CurrentProgress/100).ToString();
-            data.Values["progressValueString"] = fileID+"/"+filecount+"files";
+            data.Values["progressValue"] = (CurrentProgress / 100).ToString();
+            data.Values["progressValueString"] = fileID + "/" + filecount + ResourceLoader.GetForCurrentView("Resources").GetString("Files"); ;
             data.Values["cuurrentfile"] = CurrentFileName;
             data.Values["progressStatus"] = CurrentCopyStatus.ToString();
             // Update the existing notification's data by using tag/group
             ToastNotificationManager.CreateToastNotifier().Update(data, tag, group);
+
         }
 
         /// <summary>
@@ -128,14 +131,14 @@ namespace Explorer
             Dest = s2;
         }
         bool token = new bool();
-       
+
         public async Task Initialize()
         {
             AllFileSize = await GetFileSize(Source);
 
         }
 
-        int filecount =0;
+        int filecount = 0;
         double _currentSpeed = 0;
         double _currentFileProgress = 0;
         string _currentFileName = "";
@@ -143,7 +146,7 @@ namespace Explorer
         ulong _allFileSize = 1;
         ulong _finishFileSize = 0;
         private readonly uint BufferSize = Settings.BufferSize;
-    
+
         ulong filePosion;
         int fileID;
 
@@ -156,7 +159,7 @@ namespace Explorer
             }
         }
         public string CurrentFileName { get => _currentFileName; set { _currentFileName = value; OnPropertyChanged(); } }
-        public double CurrentProgress { get => _currentProgress; set { _currentProgress = value; OnPropertyChanged();UpdateProgress(); } }
+        public double CurrentProgress { get => _currentProgress; set { _currentProgress = value; OnPropertyChanged(); UpdateProgress(); } }
         public ulong AllFileSize { get => _allFileSize; set { _allFileSize = value; OnPropertyChanged(); } }
         public ulong FinishFileSize
         {
@@ -175,40 +178,111 @@ namespace Explorer
             await Initialize();
             token = false;
             CurrentCopyStatus = CopyStatus.Copying;
-            SentToast();
+
             try
             {
-                await CopyFile(Source, Dest);
-                if (CurrentCopyStatus == CopyStatus.Copying)
+
+                if (Source.Path != Dest.Path)
                 {
-                    CurrentCopyStatus = CopyStatus.finshed;
-                    UpdateProgress();
-                    Finished();
-            
+                    if (Source is StorageFile sf)
+                    {
+                        if ((await sf.GetParentAsync()).Path == Dest.Path)
+                        {
+                            Finished();
+                            return;
+                        }
+                    }
+                    if (await Dest.TryGetItemAsync(Source.Name) == null)
+                    {
+                        SentToast();
+                        await CopyFile(Source, Dest, CreationCollisionOption.OpenIfExists);
+                        if (CurrentCopyStatus == CopyStatus.Copying)
+                        {
+
+                            CurrentCopyStatus = CopyStatus.finshed;
+
+                            await UpdateProgress();
+                            Finished();
+
+                        }
+                    }
+                    else
+                    {
+                        MessageDialog messageDialog = new MessageDialog(ResourceLoader.GetForCurrentView("Resources").GetString("FindSameName"));
+                        UICommand uICommand = new UICommand();
+                        uICommand.Label = ResourceLoader.GetForCurrentView("Resources").GetString("Replace");
+                        uICommand.Invoked += new UICommandInvokedHandler(async (UICommand) =>
+                        {
+                            SentToast();
+                            await (await Dest.TryGetItemAsync(Source.Name)).DeleteAsync(StorageDeleteOption.PermanentDelete);
+                            await CopyFile(Source, Dest, CreationCollisionOption.ReplaceExisting);
+                            if (CurrentCopyStatus == CopyStatus.Copying)
+                            {
+                                CurrentCopyStatus = CopyStatus.finshed;
+                                await UpdateProgress();
+                                Finished();
+
+                            }
+                        });
+
+                        UICommand uICommand2 = new UICommand();
+                        uICommand2.Label = ResourceLoader.GetForCurrentView("Resources").GetString("cancel");
+                        uICommand2.Invoked += new UICommandInvokedHandler((UICommand) =>
+                        {
+                            Finished();
+                        });
+                        UICommand uICommand3 = new UICommand();
+                        uICommand3.Label = ResourceLoader.GetForCurrentView("Resources").GetString("GUN");
+                        uICommand3.Invoked += new UICommandInvokedHandler(async (UICommand) =>
+                        {
+                            SentToast();
+
+                            await CopyFile(Source, Dest, CreationCollisionOption.GenerateUniqueName);
+                            if (CurrentCopyStatus == CopyStatus.Copying)
+                            {
+                                CurrentCopyStatus = CopyStatus.finshed;
+                                await UpdateProgress();
+                                Finished();
+                            }
+                        });
+                        messageDialog.Commands.Add(uICommand);
+                        messageDialog.Commands.Add(uICommand2);
+                        messageDialog.Commands.Add(uICommand3);
+                        await messageDialog.ShowAsync();
+
+
+                    }
                 }
+                else
+                {
+                    CurrentCopyStatus = CopyStatus.failed;
+                    Finished();
+                }
+
             }
             catch (Exception)
             {
                 CurrentCopyStatus = CopyStatus.failed;
-                UpdateProgress();
+                await UpdateProgress();
                 Finished();
             }
-        
 
+            await UpdateProgress();
         }
 
         /// <summary>
         /// 暂停
         /// </summary>
-        public void Pause()
+        public async void Pause()
         {
             CurrentCopyStatus = CopyStatus.paused;
+            await UpdateProgress();
             token = true;
         }
 
-     /// <summary>
-     /// 取消
-     /// </summary>
+        /// <summary>
+        /// 取消
+        /// </summary>
         public async void Cancel()
         {
             try
@@ -217,7 +291,8 @@ namespace Explorer
                 {
                     CurrentCopyStatus = CopyStatus.canceled;
                     token = true;
-                    await Dest.DeleteAsync(StorageDeleteOption.PermanentDelete);   
+                    await UpdateProgress();
+                    await Dest.DeleteAsync(StorageDeleteOption.PermanentDelete);
                 }
 
             }
@@ -237,10 +312,11 @@ namespace Explorer
         {
             token = false;
             CurrentCopyStatus = CopyStatus.Copying;
-            await CopyFile(Source, Dest);
+            await CopyFile(Source, Dest, CreationCollisionOption.ReplaceExisting);
             if (CurrentCopyStatus == CopyStatus.Copying)
             {
                 CurrentCopyStatus = CopyStatus.finshed;
+                await UpdateProgress();
                 Finished();
             }
         }
@@ -249,26 +325,26 @@ namespace Explorer
         int RfileID = 0;
         private ulong Fin = 0;
 
-        private async Task CopyFile(IStorageItem s1, StorageFolder s2)
+        private async Task CopyFile(IStorageItem s1, StorageFolder s2, CreationCollisionOption sc)
         {
             RfileID = 0;
             if (s1 is StorageFile s3)
             {
-                await CopyFile(s3, s2);
+                await CopyFile(s3, s2, sc);
             }
             else if (s1 is StorageFolder s4)
             {
-                await CopyFile(s4, s2);
+                await CopyFile(s4, s2, sc);
             }
             if (token)
             {
                 CurrentCopyStatus = CopyStatus.paused;
                 return;
             }
-         
+
 
         }
-        private async Task CopyFile(StorageFolder s1, StorageFolder s2)
+        private async Task CopyFile(StorageFolder s1, StorageFolder s2, CreationCollisionOption sc)
         {
             var items = await s1.GetItemsAsync();
             var s3 = await s2.CreateFolderAsync(s1.Name, CreationCollisionOption.OpenIfExists);
@@ -276,11 +352,11 @@ namespace Explorer
             {
                 if (item is StorageFile file)
                 {
-                    await CopyFile(file, s3);
+                    await CopyFile(file, s3, sc);
                 }
                 else if (item is StorageFolder folder)
                 {
-                    await CopyFile(folder, s3);
+                    await CopyFile(folder, s3, sc);
                 }
                 if (token)
                 {
@@ -292,7 +368,7 @@ namespace Explorer
 
 
         }
-        private async Task CopyFile(StorageFile s1, StorageFolder s2)
+        private async Task CopyFile(StorageFile s1, StorageFolder s2, CreationCollisionOption sc)
         {
             if (fileID > RfileID)
             {
@@ -306,7 +382,7 @@ namespace Explorer
                 Fin = FinishFileSize;
                 using (var ReadStream = await s1.OpenAsync(FileAccessMode.Read))
                 {
-                    using (var WriteStream = await (await s2.CreateFileAsync(s1.Name, CreationCollisionOption.ReplaceExisting)).OpenAsync(FileAccessMode.ReadWrite))
+                    using (var WriteStream = await (await s2.CreateFileAsync(s1.Name, sc)).OpenAsync(FileAccessMode.ReadWrite))
                     {
                         ulong Position = filePosion;
                         for (int i = 0; ; i++)

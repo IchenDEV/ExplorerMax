@@ -8,7 +8,7 @@ using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
-
+using Microsoft.Services.Store.Engagement;
 namespace Explorer
 {
     /// <summary>
@@ -140,12 +140,14 @@ namespace Explorer
                 // 确保当前窗口处于活动状态
                 Window.Current.Activate();
                 // Extend acrylic
-
+              
                 ExtendAcrylicIntoTitleBar();
             }
         }
-        private void ExtendAcrylicIntoTitleBar()
+        private async void ExtendAcrylicIntoTitleBar()
         {
+            StoreServicesEngagementManager engagementManager = StoreServicesEngagementManager.GetDefault();
+            await engagementManager.RegisterNotificationChannelAsync();
             CoreApplication.GetCurrentView().TitleBar.ExtendViewIntoTitleBar = true;
             ApplicationViewTitleBar titleBar = ApplicationView.GetForCurrentView().TitleBar;
             titleBar.ButtonBackgroundColor = Colors.Transparent;

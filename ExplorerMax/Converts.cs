@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using Windows.ApplicationModel.Resources;
 using Windows.Storage;
 using Windows.Storage.FileProperties;
@@ -21,15 +22,14 @@ namespace Explorer
             uint size = System.Convert.ToUInt32(System.Convert.ToUInt32(parameter as string));
 
             BitmapImage bitmap = new BitmapImage();
-
+         
             try
             {
                 Method(value, bitmap, size);
             }
             catch (Exception)
             {
-
-                bitmap = new BitmapImage(new Uri("appx://Assets/File.png"));
+                bitmap = new BitmapImage(new Uri("appx:///Assets/File.png"));
             }
 
             return bitmap;
@@ -44,28 +44,29 @@ namespace Explorer
                 var file = value as StorageItem;
                 if (file.IStorageItem is StorageFolder f2)
                 {
-
+             await       bitmap.SetSourceAsync(await (await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/Folder.png"))).OpenAsync(FileAccessMode.Read));
                     if (await f2.GetParentAsync() == null)
                     {
                         var temp = await f2.GetThumbnailAsync(ThumbnailMode.SingleItem, size, ThumbnailOptions.UseCurrentScale);
 
-                        bitmap.SetSource(temp);
+                        await bitmap.SetSourceAsync(temp);
                     }
                     else
                     {
 
                         var temp = await f2.GetThumbnailAsync(ThumbnailMode.SingleItem, size, ThumbnailOptions.UseCurrentScale);
 
-                        bitmap.SetSource(temp);
+                        await bitmap.SetSourceAsync(temp);
                     }
 
 
                 }
                 else if (file.IStorageItem is StorageFile f3)
                 {
+                    await bitmap.SetSourceAsync(await (await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/File.png"))).OpenAsync(FileAccessMode.Read));
                     var temp = await f3.GetThumbnailAsync(ThumbnailMode.SingleItem, 64, ThumbnailOptions.UseCurrentScale);
 
-                    bitmap.SetSource(temp);
+                    await bitmap.SetSourceAsync(temp);
                 }
 
             }
@@ -367,6 +368,85 @@ namespace Explorer
             }
 
         }
+        public object ConvertBack(object value, Type targetType, object parameter, string language)
+        {
+            return true;
+        }
+    }
+
+
+    public class LockerSize : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, string language)
+        {
+            BasicProperties vp = Task.Run<BasicProperties>(async () =>
+            {
+                var vs = await StorageFile.GetFileFromPathAsync(value.ToString());
+                return await vs.GetBasicPropertiesAsync();
+
+
+            }).Result;
+
+
+            ulong size = vp.Size;
+            int times = 0;
+            string ans = "";
+            while (size > 1024)
+            {
+                times++;
+                size /= 1024;
+            }
+
+            switch (times)
+            {
+                case 0:
+                    ans = size + "B";
+                    break;
+                case 1:
+                    ans = size + "KB";
+                    break;
+                case 2:
+                    ans = size + "MB";
+                    break;
+                case 3:
+                    ans = size + "GB";
+                    break;
+                case 4:
+                    ans = size + "TB";
+                    break;
+            }
+
+            return ans;
+
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, string language)
+        {
+            return true;
+        }
+    }
+    public class LockerLogo : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, string language)
+        {
+
+            BitmapImage bitmap;
+            var e = value.ToString().ToUpper().Split(".");
+            var eName = e[e.Length - 2];
+            try
+            {
+                bitmap = new BitmapImage(new Uri("ms-appx:///Assets/FilesLocker/FileT/" + eName + ".png"));
+            }
+            catch (Exception)
+            {
+
+                bitmap = new BitmapImage();
+            }
+
+            return bitmap;
+
+        }
+
         public object ConvertBack(object value, Type targetType, object parameter, string language)
         {
             return true;

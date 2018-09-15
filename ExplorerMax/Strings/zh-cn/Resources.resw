@@ -309,4 +309,70 @@
   <data name="PasteASTxt.Text" xml:space="preserve">
     <value>粘贴为文本文件</value>
   </data>
+  <data name="AFile.Text" xml:space="preserve">
+    <value>添加文件</value>
+  </data>
+  <data name="BrowseBT.Content" xml:space="preserve">
+    <value>浏览</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Del" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="DElORFIle" xml:space="preserve">
+    <value>删除原始文件</value>
+  </data>
+  <data name="EncryAlgon.Header" xml:space="preserve">
+    <value>加密方式</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="FindSameName" xml:space="preserve">
+    <value>找到同名文件</value>
+  </data>
+  <data name="GUN" xml:space="preserve">
+    <value>生成序号</value>
+  </data>
+  <data name="inputPass.Header" xml:space="preserve">
+    <value>输入密码</value>
+  </data>
+  <data name="inputPassAG.Header" xml:space="preserve">
+    <value>再一次输入密码</value>
+  </data>
+  <data name="Locker.Label" xml:space="preserve">
+    <value>文件加密柜</value>
+  </data>
+  <data name="LockMYFIle.Content" xml:space="preserve">
+    <value>加密🔒</value>
+  </data>
+  <data name="pass.Header" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>替换</value>
+  </data>
+  <data name="ST.Content" xml:space="preserve">
+    <value>保存到</value>
+  </data>
+  <data name="Tip" xml:space="preserve">
+    <value>提示</value>
+  </data>
+  <data name="UlockBT.Content" xml:space="preserve">
+    <value>解锁🔓</value>
+  </data>
+  <data name="UMF.Text" xml:space="preserve">
+    <value>解锁文件</value>
+  </data>
+  <data name="AppInfo.Text" xml:space="preserve">
+    <value>现在老用户（安装多于88天）和频繁使用用户（启动超过500次）的用户可以享受免广告特权。</value>
+  </data>
+  <data name="MShareW.Text" xml:space="preserve">
+    <value>用局域网分享</value>
+  </data>
+  <data name="buybt.Content" xml:space="preserve">
+    <value>购买/恢复VIP</value>
+  </data>
 </root>

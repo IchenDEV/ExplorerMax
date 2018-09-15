@@ -69,7 +69,8 @@ namespace Explorer
             {
                 try
                 {
-                    string STPath = StorageItem.Path;
+                    string STPath = StorageItem.IStorageItem.Path;
+                    StorageItem.Path= StorageItem.IStorageItem.Path;
                     pathTB.Text = STPath;
                     var pathSplit = STPath.Split(new char[] { '/', '\\' }, System.StringSplitOptions.RemoveEmptyEntries);
                     St.Children.Clear();
@@ -99,7 +100,7 @@ namespace Explorer
                         var path0 = item;
                         if (StorageItem != null)
                         {
-                            int point = StorageItem.Path.IndexOf(path0) + path0.Length;
+                            int point = StorageItem.IStorageItem.Path.IndexOf(path0) + path0.Length;
                             string myPath = "";
                             if (StorageItem.Path.Length > point)
                             {
@@ -113,7 +114,8 @@ namespace Explorer
                             var newFolderlist = await SF.GetFoldersAsync();
                             foreach (var item2 in newFolderlist)
                             {
-                                var MFI = new MenuFlyoutItem() { Text = item2.DisplayName, Tag = item2 };
+                                var x = new StorageItem() { IStorageItem = item2, SpecialPath = CurrentSpecialPath, Path = item2.Path, DisplayName = item2.DisplayName };
+                                var MFI = new MenuFlyoutItem() { Text = item2.DisplayName, Tag = x};
                                 MFI.Click += MFI_Click;
                                 menu.Items.Add(MFI);
                             }
