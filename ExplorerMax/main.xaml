@@ -1,5 +1,5 @@
-﻿<Page
-    x:Class="Explorer.main"
+﻿<UserControl
+    x:Class="Explorer.Main"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Explorer"
@@ -7,10 +7,10 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:Microsoft.Toolkit.Uwp.UI.Controls"
     xmlns:UI="using:Microsoft.Advertising.WinRT.UI"
-    xmlns:exui="using:Explorer.EXUI"
     mc:Ignorable="d"
      Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}" >
-    <Page.Resources>
+
+    <UserControl.Resources>
         <local:SingleLogoConverter x:Key="Logo"/>
         <local:ListLogoConverter x:Key="listLogo"/>
         <local:BackNextConverter  x:Key="BackNext"/>
@@ -49,7 +49,7 @@
                                 <TransitionCollection>
                                     <ContentThemeTransition />
                                     <ReorderThemeTransition />
-                                    <EntranceThemeTransition IsStaggeringEnabled="False" />
+                                    <EntranceThemeTransition IsStaggeringEnabled="True" />
                                 </TransitionCollection>
                             </TreeViewList.ItemContainerTransitions>
                         </TreeViewList>
@@ -68,28 +68,28 @@
 
         <DataTemplate  x:Key="GVSingle" >
             <StackPanel  Width="105" DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}"  ContextFlyout="{StaticResource ItemFlyout}" ManipulationMode="Scale" ManipulationCompleted="StackPanel_ManipulationCompleted_1">
-              
+
                 <controls:ImageEx Height=" 100" Width="100" Source="{Binding Converter={StaticResource Logo} , ConverterParameter=64 ,Mode=OneWay}" />
                 <TextBlock Width="100"  Text="{Binding Mode=OneWay ,Converter={StaticResource listText}}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxLines="2" TextWrapping="Wrap"  />
-    
+
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="GVLarge">
             <StackPanel DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}"  ContextFlyout="{StaticResource ItemFlyout}"  ManipulationMode="Scale" ManipulationCompleted="StackPanel_ManipulationCompleted_1">
-                
+
                 <controls:ImageEx Height=" 200" Width="200" Source="{Binding  Converter={StaticResource Logo} , ConverterParameter=64  ,Mode=OneWay}" />
                 <TextBlock x:Name="ReNameTB"    Text="{Binding Mode=OneWay ,Converter={StaticResource listText}}" VerticalAlignment="Center" HorizontalAlignment="Center"  />
-            
+
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="GVSmall">
             <StackPanel DoubleTapped="StackPanel_DoubleTapped" Tag="{Binding}"  ContextFlyout="{StaticResource ItemFlyout}"  ManipulationMode="Scale" ManipulationCompleted="StackPanel_ManipulationCompleted_1">
-              
+
                 <controls:ImageEx Height=" 32" Width="32" Source="{Binding  Converter={StaticResource Logo} , ConverterParameter=32  ,Mode=OneWay}" />
                 <TextBlock x:Name="ReNameTB"   Text="{Binding Mode=OneWay ,Converter={StaticResource listText}}" VerticalAlignment="Center" HorizontalAlignment="Center"  />
-            
+
             </StackPanel>
         </DataTemplate>
 
@@ -137,7 +137,7 @@
             </MenuFlyoutItem>
 
             <MenuFlyoutSubItem x:Uid="MHash" Text="Hash"   Tag="{Binding}" Visibility="{Binding Converter={StaticResource HashEnableConverter}}" >
-    
+
                 <MenuFlyoutItem  Text="Sha1"  Click="HSha1_Click" Tag="{Binding}" >
                     <MenuFlyoutItem.Icon>
                         <SymbolIcon Symbol="Permissions"/>
@@ -308,8 +308,7 @@
             <Setter Property="Background" Value="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}"/>
 
         </Style>
-    </Page.Resources>
-
+    </UserControl.Resources>
     <Grid x:Name="master">
         <Grid.Resources>
             <Storyboard x:Name="Openboard">
@@ -792,17 +791,17 @@
             <RowDefinition Height="8*"/>
         </Grid.RowDefinitions>
         <Grid  x:Name="Header" >
-            <Pivot  Background="{StaticResource ControlAcrylicEleBrush}"  HorizontalAlignment="Stretch" Margin="0,0,0,0" Grid.RowSpan="1" VerticalAlignment="Stretch" SelectionChanged="Pivot_SelectionChanged" >
-                <PivotItem x:Uid="Home"  Header="主页" Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}" Margin="0,0,0,0" >
+            <Pivot  Background="{StaticResource SystemControlAcrylicWindowBrush}"  HorizontalAlignment="Stretch" Margin="0,0,0,0" Grid.RowSpan="1" VerticalAlignment="Stretch" SelectionChanged="Pivot_SelectionChanged" >
+                <PivotItem x:Uid="Home"  Header="Home" Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}" Margin="0,0,0,0" >
                     <ScrollViewer VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto">
                         <StackPanel   Orientation="Horizontal" >
                             <AppBarButton x:Name="ApbPin" Icon="Pin" Label="Pin" VerticalAlignment="Center" Click="ApbPin_Click" IsEnabled="False" LabelPosition="Default"/>
-                            <AppBarButton x:Uid="ApbCopy" x:Name="ApbCopy" Icon="Copy" Label="复制" VerticalAlignment="Center" IsEnabled="False" Click="ApbCopy_Click" AutomationProperties.HelpText="将文件复制到剪贴板" />
-                            <AppBarButton x:Uid="ApbPaste"  x:Name="ApbPaste" Icon="Paste" Label="粘贴" VerticalAlignment="Center" IsEnabled="False" Click="ApbPaste_Click">
+                            <AppBarButton x:Uid="ApbCopy" x:Name="ApbCopy" Icon="Copy" Label="Copy" VerticalAlignment="Center" IsEnabled="False" Click="ApbCopy_Click" AutomationProperties.HelpText="将文件复制到剪贴板" />
+                            <AppBarButton x:Uid="ApbPaste"  x:Name="ApbPaste" Icon="Paste" Label="Patse" VerticalAlignment="Center" IsEnabled="False" Click="ApbPaste_Click">
                             </AppBarButton>
-                            <AppBarButton x:Uid="ApbCut" x:Name="ApbCut" Icon="Cut" Label="剪切" VerticalAlignment="Center" IsEnabled="False" Click="ApbCut_Click" AutomationProperties.HelpText="将项目移动到剪贴板"/>
-                            <AppBarButton x:Uid="ApbRename" x:Name="ApbRename" Icon="Rename" Label="重命名" VerticalAlignment="Center" IsEnabled="False" Click="ApbRename_Click" AutomationProperties.HelpText="重命名所选项"/>
-                            <AppBarButton x:Uid="ApbDel"  x:Name="ApbDel" Icon="Delete" Label="删除" VerticalAlignment="Center" IsEnabled="False" Click="ApbDel_Click">
+                            <AppBarButton x:Uid="ApbCut" x:Name="ApbCut" Icon="Cut" Label="Cut" VerticalAlignment="Center" IsEnabled="False" Click="ApbCut_Click" AutomationProperties.HelpText="将项目移动到剪贴板"/>
+                            <AppBarButton x:Uid="ApbRename" x:Name="ApbRename" Icon="Rename" Label="Rename" VerticalAlignment="Center" IsEnabled="False" Click="ApbRename_Click" AutomationProperties.HelpText="重命名所选项"/>
+                            <AppBarButton x:Uid="ApbDel"  x:Name="ApbDel" Icon="Delete" Label="Del" VerticalAlignment="Center" IsEnabled="False" Click="ApbDel_Click">
                                 <AppBarButton.ContextFlyout>
                                     <MenuFlyout>
                                         <MenuFlyout.MenuFlyoutPresenterStyle>
@@ -810,12 +809,12 @@
                                                 <Setter Property="Background" Value="{ThemeResource SystemControlBaseHighAcrylicWindowMediumBrush }"/>
                                             </Style>
                                         </MenuFlyout.MenuFlyoutPresenterStyle>
-                                        <MenuFlyoutItem x:Uid="ApbForeverDel"  x:Name="ApbForeverDel" Text="永久删除" Click="ApbForeverDel_Click" AutomationProperties.HelpText="不放入回收站，直接删除文件。" />
+                                        <MenuFlyoutItem x:Uid="ApbForeverDel"  x:Name="ApbForeverDel" Text="P del" Click="ApbForeverDel_Click" AutomationProperties.HelpText="不放入回收站，直接删除文件。" />
                                     </MenuFlyout>
                                 </AppBarButton.ContextFlyout>
                             </AppBarButton>
-                            <AppBarButton x:Uid="ApbNewFolder"  x:Name="ApbNewFolder" Icon="NewFolder" Label="新建文件夹" VerticalAlignment="Center" IsEnabled="{x:Bind IsNewEnable ,Mode=OneWay}" Click="ApbNewFolder_Click"/>
-                            <AppBarButton  x:Uid="ApbOpen" x:Name="ApbOpen" Icon="OpenFile" Label="打开" VerticalAlignment="Center" IsEnabled="False" Click="ApbOpen_Click">
+                            <AppBarButton x:Uid="ApbNewFolder"  x:Name="ApbNewFolder" Icon="NewFolder" Label="New Folder" VerticalAlignment="Center" IsEnabled="{x:Bind IsNewEnable ,Mode=OneWay}" Click="ApbNewFolder_Click"/>
+                            <AppBarButton  x:Uid="ApbOpen" x:Name="ApbOpen" Icon="OpenFile" Label="Open" VerticalAlignment="Center" IsEnabled="False" Click="ApbOpen_Click">
                                 <AppBarButton.ContextFlyout>
                                     <MenuFlyout>
                                         <MenuFlyout.MenuFlyoutPresenterStyle>
@@ -823,7 +822,7 @@
                                                 <Setter Property="Background" Value="{ThemeResource SystemControlBaseHighAcrylicWindowMediumBrush }"/>
                                             </Style>
                                         </MenuFlyout.MenuFlyoutPresenterStyle>
-                                        <MenuFlyoutItem x:Uid="MOpenAS" x:Name="OpenASB" Text="打开方式"  Click="MenuFlyoutItemAs_Click"  >
+                                        <MenuFlyoutItem x:Uid="MOpenAS" x:Name="OpenASB" Text="Open AS"  Click="MenuFlyoutItemAs_Click"  >
                                             <MenuFlyoutItem.Icon>
                                                 <SymbolIcon Symbol="SwitchApps"/>
                                             </MenuFlyoutItem.Icon>
@@ -833,16 +832,16 @@
                             </AppBarButton>
 
 
-                            <AppBarButton  x:Uid="ApbShare" x:Name="ApbShare" Icon="Share" Label="分享" VerticalAlignment="Center" IsEnabled="False" Click="ApbShare_Click"/>
-                            <AppBarButton x:Uid="ApbSelectAll" x:Name="ApbSelectAll" Icon="SelectAll" Label="全选" VerticalAlignment="Center" Click="ApbSelectAll_Click" />
+                            <AppBarButton  x:Uid="ApbShare" x:Name="ApbShare" Icon="Share" Label="Share" VerticalAlignment="Center" IsEnabled="False" Click="ApbShare_Click"/>
+                            <AppBarButton x:Uid="ApbSelectAll" x:Name="ApbSelectAll" Icon="SelectAll" Label="Select All" VerticalAlignment="Center" Click="ApbSelectAll_Click" />
                             <AppBarButton x:Uid="ApbUnSelectAll" x:Name="ApbUnSelectAll" Icon="ViewAll" Label="全不选" VerticalAlignment="Center" Click="ApbUnSelectAll_Click" />
                             <AppBarButton x:Uid="ApbUnSelect" x:Name="ApbUnSelect" Icon="Remote" Label="反选" VerticalAlignment="Center" Click="ApbUnSelect_Click" />
-              
+
                         </StackPanel>
                     </ScrollViewer>
-            
+
                 </PivotItem>
-                <PivotItem x:Uid="View"  Header="查看" Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}" Margin="0,0,0,0">
+                <PivotItem x:Uid="View"  Header="View" Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}" Margin="0,0,0,0">
                     <StackPanel Orientation="Horizontal">
                         <StackPanel Margin="10,0,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Center">
                             <CheckBox x:Uid="MSCB"  MinHeight="20"  Margin="0,-2,0,-2" Content="项目复选框" Checked="CheckBox2_Checked" Unchecked="CheckBox2_Unchecked" Loaded="CheckBox2_Loaded" AutomationProperties.HelpText="使项目可以轻松选择多项"/>
@@ -856,9 +855,8 @@
 
                 <!--</PivotItem>-->
             </Pivot>
-            <AppBarButton Icon="More"  HorizontalAlignment="Right" VerticalAlignment="Top" LabelPosition="Collapsed" Click="AppBarButton_Click_2" Margin="0,8,150,0" Foreground="White" Height="27" Padding="0,0,0,-10"/>
+            <!--<AppBarButton Icon="More"  HorizontalAlignment="Right" VerticalAlignment="Top" LabelPosition="Collapsed" Click="AppBarButton_Click_2" Margin="0,8,150,0" Foreground="White" Height="27" Padding="0,0,0,-10"/>-->
         </Grid>
-
         <Grid  HorizontalAlignment="Stretch" Margin="0,0,0,0" Grid.RowSpan="1" Grid.Row="1" VerticalAlignment="Stretch" >
             <Grid.Resources>
                 <Storyboard x:Name="Enterboard">
@@ -867,13 +865,11 @@
         Storyboard.TargetName="DataRoot"
         Storyboard.TargetProperty="Opacity"
         From="0" To="1" Duration="0:0:0.2"/>
-                    </Storyboard>
+                </Storyboard>
             </Grid.Resources>
-         
 
-
-                <Grid.ColumnDefinitions>
-                <ColumnDefinition MinWidth="50" Width="300" />
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition MinWidth="50" Width="200" />
                 <ColumnDefinition MinWidth="100"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
@@ -882,34 +878,29 @@
                 <RowDefinition Height="32"/>
             </Grid.RowDefinitions>
             <!--树-->
-            <Grid  Grid.Row="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
-               
-                <UI:AdControl x:Name="ADSe" ApplicationId="9mx2djrpdf10"
+            <ScrollViewer  Grid.Row="1" Grid.RowSpan="2" Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}">
+                <Grid >
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition MinHeight="32" Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <UI:AdControl x:Name="ADSe" ApplicationId="9mx2djrpdf10"
     
         AdUnitId="1100029821"
         HorizontalAlignment="Center"
         Height="250"
         VerticalAlignment="Bottom"
         Width="300" Grid.Row="1" />
-                <Button x:Name="VIPBT"  Grid.Row="1" Content="Get VIP"  VerticalAlignment="Bottom" Background="Transparent"  HorizontalAlignment="Stretch" Height="30" Click="GetVIP" />
-                <!--<UI:AdControl ApplicationId="3f83fe91-d6be-434d-a0ae-7351c5a997f1"
-        AdUnitId="test"
-        HorizontalAlignment="Center"
-        Height="250"
-        VerticalAlignment="Bottom"
-        Width="300" Grid.Row="1" />-->
-
-                <TreeView x:Name="sampleTreeView" SelectionMode="Single"
+                    <Button x:Name="VIPBT"  Grid.Row="1" Content="Get VIP"  VerticalAlignment="Bottom" Background="Transparent"  HorizontalAlignment="Stretch" Height="30" Click="GetVIP" />
+                
+                        <TreeView x:Name="sampleTreeView" SelectionMode="Single"
                               Expanding="SampleTreeView_Expanding"
                               Collapsed="SampleTreeView_Collapsed"
                               ItemInvoked="SampleTreeView_ItemInvoked"/>
-                
-            </Grid>
-
+                   
+                </Grid>
+            </ScrollViewer>
             <controls:GridSplitter
             Background="Transparent" 
             GripperCursor="Default"
@@ -943,7 +934,7 @@
   CanUserSortColumns="True"
         CanUserReorderColumns="True"
         CanUserResizeColumns="True"
-                                   Sorting="dataGrid_Sorting"
+                                   Sorting="DataGrid_Sorting"
     
         AutoGenerateColumns="False"
         SelectionMode="Extended"
@@ -954,13 +945,7 @@
     >
 
                     <controls:DataGrid.Columns  >
-                        <!--<controls:DataGridTemplateColumn   Tag="Rank" Visibility="Collapsed" >
-                            <controls:DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <CheckBox  Tag="{Binding  Mode=OneWay}"  Unchecked="CheckBox_Unchecked_1" Checked="CheckBox_Checked_1" />
-                                </DataTemplate>
-                            </controls:DataGridTemplateColumn.CellTemplate>
-                        </controls:DataGridTemplateColumn>-->
+                   
                         <controls:DataGridTemplateColumn  x:Uid="DGName" Header="名称" Width="300"  Tag="Name" CellTemplate="{StaticResource DVSingle}"    />
                         <controls:DataGridTextColumn x:Uid="DGSize"  Header="大小"  Tag="Size" Binding="{Binding Size,Converter={StaticResource SizeConverter},Mode=OneWay}" IsReadOnly="True" />
                         <controls:DataGridTextColumn x:Uid="DGDate" Header="修改日期"  Tag="MDate" Binding="{Binding MDate,Mode=OneWay }" />
@@ -1019,31 +1004,30 @@
 
             </Grid>
 
+            <!--<Button Content="Test" Click="Button_Click" />-->
+            <local:PreviewControl x:Name="preview" Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4"/>
             <!--底栏-->
-            <Grid Background="{StaticResource ControlAcrylicEleBrush}" Grid.Row="2" Grid.ColumnSpan="2" Padding="20,0,20,0" VerticalAlignment="Stretch">
+            <Grid Margin="-2" Grid.Row="2" Grid.ColumnSpan="2" Height="32" Background="{StaticResource ControlAcrylicEleBrush}"  Padding="20,0,20,0" VerticalAlignment="Stretch">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock  x:Name="ItemCount"/>
                     <TextBlock x:Uid="Items" Text="个项目"/>
                     <TextBlock  x:Name="SelectedItemCount" Margin="30,0,0,0"/>
 
                 </StackPanel>
-                <AppBarButton x:Name="feedbackButton" FontFamily="Segoe MDL2 Assets" Content="&#xE939;" HorizontalAlignment="Right" FontSize="20" VerticalAlignment="Center" Margin="0,-5,0,0" Click="AppBarButton_Click_4"/>
-                <AppBarButton x:Name="aboutButton" Icon="ContactInfo" HorizontalAlignment="Right" FontSize="20" VerticalAlignment="Center" Margin="0,-5,100,0" Click="AppBarButton_Click_5"/>
+                <!--<AppBarButton LabelPosition="Collapsed" x:Name="feedbackButton" FontFamily="Segoe MDL2 Assets" Content="&#xE939;" HorizontalAlignment="Right" FontSize="20" VerticalAlignment="Center" Margin="0,-5,0,0" Click="AppBarButton_Click_4"/>-->
+                <AppBarButton  LabelPosition="Collapsed" x:Name="aboutButton" Icon="ContactInfo" HorizontalAlignment="Right" FontSize="20" VerticalAlignment="Center" Margin="0,-5,100,0" Click="AppBarButton_Click_5"/>
             </Grid>
-            <!--<Button Content="Test" Click="Button_Click" />-->
-            <local:PreviewControl x:Name="preview" Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4"/>
-            
         </Grid>
-        <exui:WiFiShare x:Name="WifiShare" Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4"/>
+
         <Grid CornerRadius="30" Padding="50" Height="300" Width="500"  x:Name="Info"  Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4" Background="{ThemeResource SystemControlAcrylicElementMediumHighBrush}">
             <AppBarButton Icon="Cancel" HorizontalAlignment="Right" Click="AppInfoButton_Click" />
             <StackPanel>
                 <SymbolIcon Symbol="MapPin" Width="100" Height="100"/>
                 <TextBlock MaxLines="10" x:Uid="AppInfo" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"  TextWrapping="Wrap"/>
             </StackPanel>
- 
         </Grid>
-        <exui:Store x:Name="Store" Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4"  Done="GetRemainingBalance"/>
-        <exui:About x:Name="about" Visibility="Collapsed" Grid.RowSpan="4" Grid.ColumnSpan="4"/>
+        <Grid x:Name="PopViewer" Grid.RowSpan="4" Grid.ColumnSpan="4">
+            
+        </Grid>
     </Grid>
-</Page>
+</UserControl>

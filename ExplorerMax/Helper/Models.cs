@@ -42,7 +42,7 @@ namespace Explorer
         private ulong _size;
         private string _mDate;
         private bool _isChecked;
-
+        Data Data = new Data();
         public string DisplayName { get => _displayName; set => _displayName = value; }
         public ulong Size { get => _size; set { _size = value; OnPropertyChanged(); } }
         public string MDate { get => _mDate; set { _mDate = value; OnPropertyChanged(); } }
@@ -113,13 +113,13 @@ namespace Explorer
         public async Task<IEnumerable<StorageItem>> GetPagedItemsAsync(int pageIndex, int pageSize, CancellationToken cancellationToken = default(CancellationToken))
         {
             // Gets items from the collection according to pageIndex and pageSize parameters.
-            var result = (from p in Data.currentViewData
-                          select p).Skip(pageIndex * pageSize).Take(pageSize);
+            //var result = (from p in currentViewData
+            //              select p).Skip(pageIndex * pageSize).Take(pageSize);
 
             // Simulates a longer request...
             await Task.Delay(500);
 
-            return result;
+            return null;
         }
 
     }
@@ -138,8 +138,8 @@ namespace Explorer
         public List<Hash> HashType { get; set; }
         public CoreApplicationView ApplicationView { get; set; }
     }
-    public static class Data
+    public  class Data
     {
-        public static ObservableCollection<StorageItem> currentViewData = new ObservableCollection<StorageItem>();
+        public  ObservableCollection<StorageItem> currentViewData = new ObservableCollection<StorageItem>();
     }
 }

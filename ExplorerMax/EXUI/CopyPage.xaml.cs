@@ -77,8 +77,7 @@ namespace Explorer
         }
 
         FileCopy fileCopy;
-
-        DispatcherTimer timer = new DispatcherTimer();
+        readonly DispatcherTimer timer = new DispatcherTimer();
 
         protected async override void OnNavigatedTo(NavigationEventArgs e)
         {
@@ -148,15 +147,12 @@ namespace Explorer
         private void Page_SizeChanged(object sender, SizeChangedEventArgs e)
         {
            
-            if (View.CoreWindow.Bounds.Width == 800 && Window.Current.Bounds.Height == 400)
-            {
-            }
-            else
+            if (View.CoreWindow.Bounds.Width != 800 ||Window.Current.Bounds.Height != 400)
             {
                 View.CoreWindow.Activate();
                 ApplicationView.GetForCurrentView().TryResizeView(new Windows.Foundation.Size(800, 400));
             }
-
+          
         }
     }
 }

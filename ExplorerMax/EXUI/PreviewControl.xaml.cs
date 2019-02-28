@@ -16,7 +16,6 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Media.Imaging;
-//https://go.microsoft.com/fwlink/?LinkId=234236 上介绍了“用户控件”项模板
 
 namespace Explorer
 {
@@ -379,21 +378,21 @@ namespace Explorer
         private void LoadMedia()
         {
 
-            MediaPlayerElement image = new MediaPlayerElement
+            MediaPlayerElement media = new MediaPlayerElement
             {
                 Source = MediaSource.CreateFromStorageFile((StorageFile)StorageItem.IStorageItem),
                 AreTransportControlsEnabled = true
             };
-            image.TransportControls.Background = (Brush)Resources["SystemControlAcrylicWindowMediumHighBrush"];
-            image.AutoPlay = true;
-            image.HorizontalContentAlignment = HorizontalAlignment.Center;
-            image.VerticalAlignment = VerticalAlignment.Stretch;
-            image.HorizontalAlignment = HorizontalAlignment.Center;
+            media.TransportControls.Background = (Brush)Resources["SystemControlAcrylicWindowMediumHighBrush"];
+            media.AutoPlay = true;
+            media.HorizontalContentAlignment = HorizontalAlignment.Center;
+            media.VerticalAlignment = VerticalAlignment.Stretch;
+            media.HorizontalAlignment = HorizontalAlignment.Center;
             //image.Height = this.ActualHeight - 200;
 
-            image.Stretch = Windows.UI.Xaml.Media.Stretch.Uniform;
+            media.Stretch = Windows.UI.Xaml.Media.Stretch.Uniform;
 
-            GV.Children.Add(image);
+            GV.Children.Add(media);
             return;
         }
 
@@ -547,12 +546,25 @@ namespace Explorer
         //关闭预览
         private void UserControl_KeyUp(object sender, Windows.UI.Xaml.Input.KeyRoutedEventArgs e)
         {
+            Close();
+        }
+
+        public void Close()
+        {
             this.Visibility = Visibility.Collapsed;
+            try
+            {
+                GV.Children.Remove(GV.Children.Last());
+            }
+            catch (Exception)
+            {
+            }
+            
         }
 
         private void AppBarButton_Click(object sender, RoutedEventArgs e)
         {
-            this.Visibility = Visibility.Collapsed;
+            Close();
         }
 
         private void UserControl_Loaded(object sender, RoutedEventArgs e)

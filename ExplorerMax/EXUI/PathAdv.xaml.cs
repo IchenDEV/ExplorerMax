@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Toolkit.Uwp.Helpers;
+using System;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.ApplicationModel.Resources;
 using Windows.Storage;
@@ -8,8 +9,6 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
-
-//https://go.microsoft.com/fwlink/?LinkId=234236 上介绍了“用户控件”项模板
 
 namespace Explorer
 {
@@ -32,8 +31,8 @@ namespace Explorer
             switch (sp)
             {
                 case SpecialPath.ThisPCRoot:
-
                     rootPath.Content = ResourceLoader.GetForCurrentView("Resources").GetString("thisPC");
+                    St.Children.Clear();
                     break;
                 case SpecialPath.Quick:
                     rootPath.Content = ResourceLoader.GetForCurrentView("Resources").GetString("QuickAccess");
@@ -70,9 +69,9 @@ namespace Explorer
                 try
                 {
                     string STPath = StorageItem.IStorageItem.Path;
-                    StorageItem.Path= StorageItem.IStorageItem.Path;
+                    StorageItem.Path = StorageItem.IStorageItem.Path;
                     pathTB.Text = STPath;
-                    var pathSplit = STPath.Split(new char[] { '/', '\\' }, System.StringSplitOptions.RemoveEmptyEntries);
+                    var pathSplit = STPath.Split(new char[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries);
                     St.Children.Clear();
                     foreach (var item in pathSplit)
                     {
@@ -87,7 +86,6 @@ namespace Explorer
                             Background = new SolidColorBrush(Colors.Transparent),
                             Content = item,
                             Tag = item,
-
                             VerticalAlignment = VerticalAlignment.Stretch
                         };
                         var menu = new MenuFlyout
@@ -110,15 +108,18 @@ namespace Explorer
                             {
                                 myPath = StorageItem.Path;
                             }
-                            var SF = await StorageFolder.GetFolderFromPathAsync(myPath);
-                            var newFolderlist = await SF.GetFoldersAsync();
-                            foreach (var item2 in newFolderlist)
+                            await DispatcherHelper.ExecuteOnUIThreadAsync(async () =>
                             {
-                                var x = new StorageItem() { IStorageItem = item2, SpecialPath = CurrentSpecialPath, Path = item2.Path, DisplayName = item2.DisplayName };
-                                var MFI = new MenuFlyoutItem() { Text = item2.DisplayName, Tag = x};
-                                MFI.Click += MFI_Click;
-                                menu.Items.Add(MFI);
-                            }
+                                var SF = await StorageFolder.GetFolderFromPathAsync(myPath);
+                                var newFolderlist = await SF.GetFoldersAsync();
+                                foreach (var item2 in newFolderlist)
+                                {
+                                    var x = new StorageItem() { IStorageItem = item2, SpecialPath = CurrentSpecialPath, Path = item2.Path, DisplayName = item2.DisplayName };
+                                    var MFI = new MenuFlyoutItem() { Text = item2.DisplayName, Tag = x };
+                                    MFI.Click += MFI_Click;
+                                    menu.Items.Add(MFI);
+                                }
+                            });
                         }
 
                         button.ContextFlyout = menu;
@@ -128,16 +129,11 @@ namespace Explorer
                 }
                 catch
                 {
-
                 }
-
             }
             else
             {
-
             }
-
-
         }
 
 

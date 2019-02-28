@@ -8,9 +8,9 @@
     mc:Ignorable="d"
     Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}">
 
-    <Grid Padding="50">
+    <Grid Padding="50,20,50,50">
         <TextBlock Text="Hash" FontSize="48" Margin="50" />
-        <ListView ItemsSource="{x:Bind hashes}" Margin="0,80,0,0" IsItemClickEnabled="True" ItemClick="ListView_ItemClick">
+        <ListView ItemsSource="{x:Bind hashes}" Margin="0,120,0,0" IsItemClickEnabled="True" ItemClick="ListView_ItemClick">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="local:HashResult">
                     <StackPanel Orientation="Horizontal" >
@@ -21,6 +21,6 @@
             </ListView.ItemTemplate>
             
         </ListView>
-        <ProgressRing x:Name="Pr" IsActive="True" Width="100"/>
+        <ProgressRing x:Name="Pr" IsActive="True" Width="200" Height="200"/>
     </Grid>
 </Page>

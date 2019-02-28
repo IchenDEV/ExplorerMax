@@ -91,7 +91,7 @@ namespace Explorer
             ToastNotificationManager.CreateToastNotifier().Show(toast);
         }
 
-        public async Task UpdateProgress()
+        public  void UpdateProgress()
         {
             // Construct a NotificationData object;
             string tag = Source.Path;
@@ -122,7 +122,7 @@ namespace Explorer
         public event FinishedHandler Finished;
 
         readonly IStorageItem Source;
-        StorageFolder Dest;
+        private readonly StorageFolder Dest;
 
         public CopyStatus CurrentCopyStatus { get; set; }
         public FileCopy(IStorageItem s1, StorageFolder s2)
@@ -155,7 +155,7 @@ namespace Explorer
             get => _currentFileProgress; set
             {
                 _currentFileProgress = value; OnPropertyChanged();
-                UpdateProgress();
+              UpdateProgress();
             }
         }
         public string CurrentFileName { get => _currentFileName; set { _currentFileName = value; OnPropertyChanged(); } }
@@ -201,7 +201,7 @@ namespace Explorer
 
                             CurrentCopyStatus = CopyStatus.finshed;
 
-                            await UpdateProgress();
+                             UpdateProgress();
                             Finished();
 
                         }
@@ -209,8 +209,10 @@ namespace Explorer
                     else
                     {
                         MessageDialog messageDialog = new MessageDialog(ResourceLoader.GetForCurrentView("Resources").GetString("FindSameName"));
-                        UICommand uICommand = new UICommand();
-                        uICommand.Label = ResourceLoader.GetForCurrentView("Resources").GetString("Replace");
+                        UICommand uICommand = new UICommand
+                        {
+                            Label = ResourceLoader.GetForCurrentView("Resources").GetString("Replace")
+                        };
                         uICommand.Invoked += new UICommandInvokedHandler(async (UICommand) =>
                         {
                             SentToast();
@@ -219,20 +221,24 @@ namespace Explorer
                             if (CurrentCopyStatus == CopyStatus.Copying)
                             {
                                 CurrentCopyStatus = CopyStatus.finshed;
-                                await UpdateProgress();
+                               UpdateProgress();
                                 Finished();
 
                             }
                         });
 
-                        UICommand uICommand2 = new UICommand();
-                        uICommand2.Label = ResourceLoader.GetForCurrentView("Resources").GetString("cancel");
+                        UICommand uICommand2 = new UICommand
+                        {
+                            Label = ResourceLoader.GetForCurrentView("Resources").GetString("cancel")
+                        };
                         uICommand2.Invoked += new UICommandInvokedHandler((UICommand) =>
                         {
                             Finished();
                         });
-                        UICommand uICommand3 = new UICommand();
-                        uICommand3.Label = ResourceLoader.GetForCurrentView("Resources").GetString("GUN");
+                        UICommand uICommand3 = new UICommand
+                        {
+                            Label = ResourceLoader.GetForCurrentView("Resources").GetString("GUN")
+                        };
                         uICommand3.Invoked += new UICommandInvokedHandler(async (UICommand) =>
                         {
                             SentToast();
@@ -241,7 +247,7 @@ namespace Explorer
                             if (CurrentCopyStatus == CopyStatus.Copying)
                             {
                                 CurrentCopyStatus = CopyStatus.finshed;
-                                await UpdateProgress();
+                                 UpdateProgress();
                                 Finished();
                             }
                         });
@@ -263,20 +269,20 @@ namespace Explorer
             catch (Exception)
             {
                 CurrentCopyStatus = CopyStatus.failed;
-                await UpdateProgress();
+                UpdateProgress();
                 Finished();
             }
 
-            await UpdateProgress();
+           UpdateProgress();
         }
 
         /// <summary>
         /// 暂停
         /// </summary>
-        public async void Pause()
+        public void Pause()
         {
             CurrentCopyStatus = CopyStatus.paused;
-            await UpdateProgress();
+             UpdateProgress();
             token = true;
         }
 
@@ -291,7 +297,7 @@ namespace Explorer
                 {
                     CurrentCopyStatus = CopyStatus.canceled;
                     token = true;
-                    await UpdateProgress();
+                    UpdateProgress();
                     await Dest.DeleteAsync(StorageDeleteOption.PermanentDelete);
                 }
 
@@ -316,7 +322,7 @@ namespace Explorer
             if (CurrentCopyStatus == CopyStatus.Copying)
             {
                 CurrentCopyStatus = CopyStatus.finshed;
-                await UpdateProgress();
+                 UpdateProgress();
                 Finished();
             }
         }

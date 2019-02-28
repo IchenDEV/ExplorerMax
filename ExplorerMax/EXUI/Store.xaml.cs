@@ -1,20 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
 using Windows.Services.Store;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Controls.Primitives;
-using Windows.UI.Xaml.Data;
-using Windows.UI.Xaml.Input;
-using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Navigation;
-
-// The User Control item template is documented at https://go.microsoft.com/fwlink/?LinkId=234236
 
 namespace Explorer.EXUI
 {
@@ -23,20 +11,17 @@ namespace Explorer.EXUI
         public Store()
         {
             this.InitializeComponent();
-            exit.Completed += Exit_Completed;
+        
         }
         public delegate void DoneHandler();
         public event DoneHandler Done;
         private StoreContext context = null;
         public async void GetAppInfo()
         {
-            sb.Begin();
+        
             if (context == null)
             {
                 context = StoreContext.GetDefault();
-                // If your app is a desktop app that uses the Desktop Bridge, you
-                // may need additional code to configure the StoreContext object.
-                // For more info, see https://aka.ms/storecontext-for-desktop.
             }
 
             string[] productKinds = { "Durable" };
@@ -64,18 +49,9 @@ namespace Explorer.EXUI
                 Buybt.IsEnabled = true;
                 // Use members of the product object to access info for the product...
             }
-
-
-            // Display the price of the app.
-           
-         
         }
 
-        private void AppBarButton_Click(object sender, RoutedEventArgs e)
-        {    
-            exit.Begin();
-           
-        }
+       
 
         private void Exit_Completed(object sender, object e)
         {
@@ -92,9 +68,6 @@ namespace Explorer.EXUI
             if (context == null)
             {
                 context = StoreContext.GetDefault();
-                // If your app is a desktop app that uses the Desktop Bridge, you
-                // may need additional code to configure the StoreContext object.
-                // For more info, see https://aka.ms/storecontext-for-desktop.
             }
 
             workingProgressRing.IsActive = true;
@@ -115,7 +88,7 @@ namespace Explorer.EXUI
                     Settings.IsVIP = true;
                     Buybt.IsEnabled =false;
                     Done();
-                    exit.Begin();
+                  
                     break;
 
                 case StorePurchaseStatus.Succeeded:
@@ -123,7 +96,7 @@ namespace Explorer.EXUI
                     Buybt.IsEnabled = false;
                     Settings.IsVIP = true;
                     Done();
-                    exit.Begin();
+                   
                     break;
 
                 case StorePurchaseStatus.NotPurchased:

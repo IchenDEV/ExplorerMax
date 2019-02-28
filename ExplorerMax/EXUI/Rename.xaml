@@ -5,6 +5,7 @@
     xmlns:local="using:Explorer"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:exui="using:Explorer.EXUI"
     mc:Ignorable="d"
     x:Uid="Rename"
     Title="重命名"
@@ -13,11 +14,10 @@
     PrimaryButtonClick="ContentDialog_PrimaryButtonClick"
     SecondaryButtonClick="ContentDialog_SecondaryButtonClick"
      Background="{ThemeResource SystemControlAcrylicWindowMediumHighBrush}" Loaded="ContentDialog_Loaded">
-    <Grid>
+    <exui:PopDig>
         <StackPanel>
             <TextBox x:Name="ItemName" HorizontalAlignment="Stretch" VerticalAlignment="Center" TextChanged="ItemName_TextChanged" />
             <TextBlock  x:Name="ItemMes" Foreground="Red" Margin="0,5,0,0" />
         </StackPanel>
-      
-    </Grid>
+    </exui:PopDig>
 </ContentDialog>

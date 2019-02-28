@@ -1,21 +1,8 @@
 ﻿using Microsoft.Toolkit.Uwp.Helpers;
 using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.ApplicationModel;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
-using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Controls.Primitives;
-using Windows.UI.Xaml.Data;
-using Windows.UI.Xaml.Input;
-using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Navigation;
 
 // The User Control item template is documented at https://go.microsoft.com/fwlink/?LinkId=234236
 
@@ -28,13 +15,7 @@ namespace Explorer.EXUI
             this.InitializeComponent();
         }
 
-        public void Load()
-        {
-            sb.Begin();
-            sc.ChangeView(0, 0, 0);
-        }
-
-
+     
         // To get application's name:
         public string ApplicationName => SystemInformation.ApplicationName;
 
@@ -94,15 +75,6 @@ namespace Explorer.EXUI
         // To get how long the app has been running
         public TimeSpan AppUptime => SystemInformation.AppUptime;
 
-        private void AppBarButton_Click(object sender, RoutedEventArgs e)
-        {
-            exit.Begin();
-            exit.Completed += Exit_Completed;
-        }
-
-        private void Exit_Completed(object sender, object e)
-        {
-            this.Visibility = Visibility.Collapsed;
-        }
+ 
     }
 }

@@ -23,7 +23,8 @@ namespace Explorer
             file = sf;
             this.InitializeComponent();
         }
-        int Keysize = 128;
+
+        private readonly int Keysize = 128;
         private byte[] KeyG(string pass)
         {
 
@@ -85,9 +86,10 @@ namespace Explorer
 
         private async void Button_Click_1(object sender, RoutedEventArgs e)
         {
-            FileSavePicker savePicker = new FileSavePicker();
-
-            savePicker.SuggestedStartLocation = PickerLocationId.DocumentsLibrary;
+            FileSavePicker savePicker = new FileSavePicker
+            {
+                SuggestedStartLocation = PickerLocationId.DocumentsLibrary
+            };
             // Dropdown of file types the user can save the file as
 
             var ss = file.Name.Split(".");

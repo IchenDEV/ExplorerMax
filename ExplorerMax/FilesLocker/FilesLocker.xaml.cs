@@ -25,7 +25,8 @@ namespace Explorer
             this.InitializeComponent();
             ExtendAcrylicIntoTitleBar();
         }
-        ObservableCollection<StorageFile> Files = new ObservableCollection<StorageFile>();
+
+        private readonly ObservableCollection<StorageFile> Files = new ObservableCollection<StorageFile>();
         CoreApplicationView cv;
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
@@ -186,11 +187,13 @@ namespace Explorer
         private void DataTransferManager_DataRequested(DataTransferManager sender, DataRequestedEventArgs args)
         {
             DataRequest request = args.Request;
-            List<IStorageItem> list = new List<IStorageItem>();
+            List<IStorageItem> list = new List<IStorageItem>
+            {
 
-            //遍历选中项，添加到剪贴板
+                //遍历选中项，添加到剪贴板
 
-            list.Add(item);
+                item
+            };
 
             request.Data.Properties.Title = "Share";
 
@@ -201,8 +204,10 @@ namespace Explorer
 
         private async void ImportButton_Click(object sender, RoutedEventArgs e)
         {
-            FileOpenPicker fileOpen = new FileOpenPicker();
-            fileOpen.ViewMode = PickerViewMode.List;
+            FileOpenPicker fileOpen = new FileOpenPicker
+            {
+                ViewMode = PickerViewMode.List
+            };
             string[] st = new string[] { "maxlock"
 
             };
@@ -229,8 +234,10 @@ namespace Explorer
             var sp = name.Split('.',StringSplitOptions.RemoveEmptyEntries);
             var ext = sp[sp.Length - 2];
             var f = await StorageFile.GetFileFromPathAsync(ApplicationData.Current.LocalFolder.Path + "\\Locker\\" + name);
-            FileSavePicker savePicker = new FileSavePicker();
-            savePicker.DefaultFileExtension =".maxlock";
+            FileSavePicker savePicker = new FileSavePicker
+            {
+                DefaultFileExtension = ".maxlock"
+            };
             savePicker.FileTypeChoices.Add("File", new List<string>() { ".maxlock" });
             savePicker.SuggestedFileName = name.Replace(".maxlock", "");
             var sf = await savePicker.PickSaveFileAsync();

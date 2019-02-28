@@ -117,262 +117,262 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ApbCopy.Label" xml:space="preserve">
-    <value>Copy</value>
-  </data>
-  <data name="ApbCut.Label" xml:space="preserve">
-    <value>Cut</value>
-  </data>
-  <data name="ApbDel.Label" xml:space="preserve">
-    <value>Delete</value>
-  </data>
-  <data name="ApbForeverDel.Text" xml:space="preserve">
-    <value>Permanently delete</value>
-  </data>
-  <data name="ApbNewFolder.Label" xml:space="preserve">
-    <value>New folder</value>
-  </data>
-  <data name="ApbOpen.Label" xml:space="preserve">
-    <value>Open</value>
-  </data>
-  <data name="ApbPaste.Label" xml:space="preserve">
-    <value>Paste</value>
-  </data>
-  <data name="ApbRename.Label" xml:space="preserve">
-    <value>Rename</value>
-  </data>
-  <data name="ApbSelectAll.Label" xml:space="preserve">
-    <value>Select all</value>
-  </data>
-  <data name="ApbUnSelect.Label" xml:space="preserve">
-    <value>Invert selection</value>
-  </data>
-  <data name="ApbUnSelectAll.Label" xml:space="preserve">
-    <value>Select none</value>
-  </data>
-  <data name="AppName" xml:space="preserve">
-    <value>Explorer Max</value>
-  </data>
-  <data name="Com.Header" xml:space="preserve">
-    <value>Common</value>
-  </data>
-  <data name="CopyPath.Text" xml:space="preserve">
-    <value>Copy address</value>
-  </data>
-  <data name="DGDate.Header" xml:space="preserve">
-    <value>Date</value>
-  </data>
-  <data name="DGName.Header" xml:space="preserve">
-    <value>Name</value>
-  </data>
-  <data name="DGSize.Header" xml:space="preserve">
-    <value>Size</value>
-  </data>
-  <data name="DGType.Header" xml:space="preserve">
-    <value>Type</value>
-  </data>
-  <data name="EditPath.Text" xml:space="preserve">
-    <value>Edit address</value>
-  </data>
-  <data name="ExtName.Content" xml:space="preserve">
-    <value>File name extension</value>
-  </data>
-  <data name="FileSize.Header" xml:space="preserve">
-    <value>Size</value>
-  </data>
-  <data name="FileTime.Header" xml:space="preserve">
-    <value>Date Modified</value>
-  </data>
-  <data name="FileType.Header" xml:space="preserve">
-    <value>Type</value>
-  </data>
-  <data name="Home.Header" xml:space="preserve">
-    <value>Home</value>
-  </data>
-  <data name="Items.Text" xml:space="preserve">
-    <value>items</value>
-  </data>
-  <data name="MBig.Text" xml:space="preserve">
-    <value>Large</value>
-  </data>
-  <data name="MCopy.Text" xml:space="preserve">
-    <value>Copy</value>
-  </data>
-  <data name="MDel.Text" xml:space="preserve">
-    <value>Delete</value>
-  </data>
-  <data name="MFolder.Text" xml:space="preserve">
-    <value>Folder</value>
-  </data>
-  <data name="MList.Text" xml:space="preserve">
-    <value>Details（BETA）</value>
-  </data>
-  <data name="MMiddle.Text" xml:space="preserve">
-    <value>Medium</value>
-  </data>
-  <data name="MNew.Text" xml:space="preserve">
-    <value>New</value>
-  </data>
-  <data name="MOpen.Text" xml:space="preserve">
-    <value>Open</value>
-  </data>
-  <data name="MP.Text" xml:space="preserve">
-    <value>Property</value>
-  </data>
-  <data name="MPaste.Text" xml:space="preserve">
-    <value>Paste</value>
-  </data>
-  <data name="MRefresh.Text" xml:space="preserve">
-    <value>Refresh</value>
-  </data>
-  <data name="MRename.Text" xml:space="preserve">
-    <value>Rename</value>
-  </data>
-  <data name="MSCB.Content" xml:space="preserve">
-    <value>Item check boxes</value>
-  </data>
-  <data name="MSmall.Text" xml:space="preserve">
-    <value>Small</value>
-  </data>
-  <data name="MText.Text" xml:space="preserve">
-    <value>Text</value>
-  </data>
-  <data name="MusicL" xml:space="preserve">
-    <value>Music Library</value>
-  </data>
-  <data name="MView.Text" xml:space="preserve">
-    <value>Layout</value>
-  </data>
-  <data name="NeedAllow.Text" xml:space="preserve">
-    <value>We need your permissions</value>
-  </data>
-  <data name="NeedAllowMsg" xml:space="preserve">
-    <value>Because of the permissions，you have to open it manually.</value>
-  </data>
-  <data name="NeedOnedrive" xml:space="preserve">
-    <value>Can not get your OneDrive files</value>
-  </data>
-  <data name="PictureL" xml:space="preserve">
-    <value>Picture Library</value>
-  </data>
-  <data name="Proj.PrimaryButtonText" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="Proj.SecondaryButtonText" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="QuickAccess" xml:space="preserve">
-    <value>Quick access</value>
-  </data>
-  <data name="Rename.PrimaryButtonText" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="Rename.SecondaryButtonText" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="Rename.Title" xml:space="preserve">
-    <value>Rename</value>
-  </data>
-  <data name="Search.PlaceholderText" xml:space="preserve">
-    <value>Search</value>
-  </data>
-  <data name="StartUse.Content" xml:space="preserve">
-    <value>Start</value>
-  </data>
-  <data name="thisPC" xml:space="preserve">
-    <value>This PC</value>
-  </data>
-  <data name="VideoL" xml:space="preserve">
-    <value>Video Library</value>
-  </data>
-  <data name="View.Header" xml:space="preserve">
-    <value>View</value>
-  </data>
-  <data name="MOpenAS.Text" xml:space="preserve">
-    <value>Open as</value>
-  </data>
-  <data name="SelectItems" xml:space="preserve">
-    <value> {0} items selected</value>
-  </data>
-  <data name="MPinSS.Text" xml:space="preserve">
-    <value>Pin to Start Screen</value>
-  </data>
-  <data name="ApbShare.Label" xml:space="preserve">
-    <value>Share</value>
-  </data>
-  <data name="DiskSizeString" xml:space="preserve">
-    <value>{0} free of {1}</value>
-  </data>
-  <data name="NeedAllowTip" xml:space="preserve">
-    <value>We need your permissions,please set it in Setting &gt; Privacy &gt;File system</value>
-  </data>
-  <data name="PasteASTxt.Text" xml:space="preserve">
-    <value>Paste text to txt</value>
-  </data>
   <data name="AFile.Text" xml:space="preserve">
     <value>Add File</value>
   </data>
-  <data name="BrowseBT.Content" xml:space="preserve">
-    <value>Browse</value>
+  <data name="ApbCopy.Label1" xml:space="preserve">
+    <value>Copy</value>
   </data>
-  <data name="cancel" xml:space="preserve">
-    <value>Cancel</value>
+  <data name="ApbCut.Label1" xml:space="preserve">
+    <value>Shear</value>
   </data>
-  <data name="Del" xml:space="preserve">
+  <data name="ApbDel.Label1" xml:space="preserve">
     <value>Delete</value>
   </data>
-  <data name="DElORFIle" xml:space="preserve">
-    <value>Delete original file</value>
+  <data name="ApbForeverDel.Text1" xml:space="preserve">
+    <value>Permanently delete</value>
   </data>
-  <data name="EncryAlgon.Header" xml:space="preserve">
+  <data name="ApbNewFolder.Label1" xml:space="preserve">
+    <value>Create a new Folder</value>
+  </data>
+  <data name="ApbOpen.Label1" xml:space="preserve">
+    <value>Open it</value>
+  </data>
+  <data name="ApbPaste.Label1" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ApbRename.Label1" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ApbSelectAll.Label1" xml:space="preserve">
+    <value>Select All</value>
+  </data>
+  <data name="ApbShare.Label1" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="ApbUnSelect.Label1" xml:space="preserve">
+    <value>Reverse Selection</value>
+  </data>
+  <data name="ApbUnSelectAll.Label1" xml:space="preserve">
+    <value>Not all selected.</value>
+  </data>
+  <data name="AppInfo.Text1" xml:space="preserve">
+    <value>Users who are now older users (installed for more than 88 days) and who frequently use users (starting more than 500 times) can enjoy ad-free privileges.</value>
+  </data>
+  <data name="AppName1" xml:space="preserve">
+    <value>File Explorer Max</value>
+  </data>
+  <data name="BrowseBT.Label1" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="buybt.Content1" xml:space="preserve">
+    <value>Buy/Restore VIP</value>
+  </data>
+  <data name="cancel1" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Com.Header1" xml:space="preserve">
+    <value>Conventional</value>
+  </data>
+  <data name="CopyPath.Text1" xml:space="preserve">
+    <value>Copy Address</value>
+  </data>
+  <data name="Del1" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DElORFIle1" xml:space="preserve">
+    <value>Delete the original file</value>
+  </data>
+  <data name="DGDate.Header1" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="DGName.Header1" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="DGSize.Header1" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="DGType.Header1" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="DiskSizeString1" xml:space="preserve">
+    <value>{0} available, total {1}</value>
+  </data>
+  <data name="EditPath.Text1" xml:space="preserve">
+    <value>Edit Address</value>
+  </data>
+  <data name="EncryAlgon.Header1" xml:space="preserve">
     <value>Encryption method</value>
   </data>
-  <data name="Files" xml:space="preserve">
-    <value>Files</value>
+  <data name="ExtName.Content1" xml:space="preserve">
+    <value>File name extension</value>
   </data>
-  <data name="FindSameName" xml:space="preserve">
-    <value>Find file with same name</value>
+  <data name="Files1" xml:space="preserve">
+    <value>File</value>
   </data>
-  <data name="GUN" xml:space="preserve">
-    <value>Generate Sequence Number</value>
+  <data name="FileSize.Header1" xml:space="preserve">
+    <value>File size</value>
   </data>
-  <data name="inputPass.Header" xml:space="preserve">
+  <data name="FileTime.Header1" xml:space="preserve">
+    <value>Modified Time</value>
+  </data>
+  <data name="FileType.Header1" xml:space="preserve">
+    <value>File type</value>
+  </data>
+  <data name="FindSameName1" xml:space="preserve">
+    <value>Find a file with the same name</value>
+  </data>
+  <data name="GUN1" xml:space="preserve">
+    <value>Generate ordinal</value>
+  </data>
+  <data name="Home.Header1" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="inputPass.Header1" xml:space="preserve">
     <value>Enter password</value>
   </data>
-  <data name="inputPassAG.Header" xml:space="preserve">
-    <value>Enter the password once again</value>
+  <data name="inputPassAG.Header1" xml:space="preserve">
+    <value>Enter the password again</value>
   </data>
-  <data name="Locker.Label" xml:space="preserve">
-    <value>Encryption Cabinet</value>
+  <data name="Items.Text1" xml:space="preserve">
+    <value>A project</value>
   </data>
-  <data name="LockMYFIle.Content" xml:space="preserve">
-    <value>Encryption 🔒</value>
+  <data name="Locker.Label1" xml:space="preserve">
+    <value>File encryption Cabinets</value>
   </data>
-  <data name="pass.Header" xml:space="preserve">
+  <data name="LockMYFIle.Content1" xml:space="preserve">
+    <value>Encryption ??</value>
+  </data>
+  <data name="MBig.Text1" xml:space="preserve">
+    <value>Big</value>
+  </data>
+  <data name="MCopy.Text1" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="MDel.Text1" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="MFolder.Text1" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="MList.Text1" xml:space="preserve">
+    <value>List (BETA)</value>
+  </data>
+  <data name="MMiddle.Text1" xml:space="preserve">
+    <value>In</value>
+  </data>
+  <data name="MNew.Text1" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="MOpen.Text1" xml:space="preserve">
+    <value>Open it</value>
+  </data>
+  <data name="MOpenAS.Text1" xml:space="preserve">
+    <value>Open mode</value>
+  </data>
+  <data name="MP.Text1" xml:space="preserve">
+    <value>Property</value>
+  </data>
+  <data name="MPaste.Text1" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="MPinSS.Text1" xml:space="preserve">
+    <value>Pin to Start menu</value>
+  </data>
+  <data name="MRefresh.Text1" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="MRename.Text1" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="MSCB.Content1" xml:space="preserve">
+    <value>Project check box</value>
+  </data>
+  <data name="MShareW.Text1" xml:space="preserve">
+    <value>Share with LAN</value>
+  </data>
+  <data name="MSmall.Text1" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="MText.Text1" xml:space="preserve">
+    <value>Text files</value>
+  </data>
+  <data name="MusicL1" xml:space="preserve">
+    <value>Music Library</value>
+  </data>
+  <data name="MView.Text1" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="NeedAllow.Text1" xml:space="preserve">
+    <value>We need permissions.</value>
+  </data>
+  <data name="NeedAllowMsg1" xml:space="preserve">
+    <value>Because of permission restrictions, you need to manually open</value>
+  </data>
+  <data name="NeedAllowTip1" xml:space="preserve">
+    <value>We need your permissions, please set them in the settings &gt; Privacy &gt; file system</value>
+  </data>
+  <data name="NeedOnedrive1" xml:space="preserve">
+    <value>Unable to access OneDrive file</value>
+  </data>
+  <data name="pass.Header1" xml:space="preserve">
     <value>Password</value>
   </data>
-  <data name="Replace" xml:space="preserve">
+  <data name="PasteASTxt.Text1" xml:space="preserve">
+    <value>Paste as a text file</value>
+  </data>
+  <data name="PictureL1" xml:space="preserve">
+    <value>Photo Gallery</value>
+  </data>
+  <data name="Proj.PrimaryButtonText1" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Proj.SecondaryButtonText1" xml:space="preserve">
+    <value>Are you sure</value>
+  </data>
+  <data name="QuickAccess1" xml:space="preserve">
+    <value>Quick access</value>
+  </data>
+  <data name="Rename.PrimaryButtonText1" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Rename.SecondaryButtonText1" xml:space="preserve">
+    <value>Are you sure</value>
+  </data>
+  <data name="Rename.Title1" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Replace1" xml:space="preserve">
     <value>Replace</value>
   </data>
-  <data name="ST.Content" xml:space="preserve">
+  <data name="Search.PlaceholderText1" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SelectItems1" xml:space="preserve">
+    <value>Select {0} items</value>
+  </data>
+  <data name="ST.Content1" xml:space="preserve">
     <value>Saved to</value>
   </data>
-  <data name="Tip" xml:space="preserve">
+  <data name="StartUse.Content1" xml:space="preserve">
+    <value>Start using</value>
+  </data>
+  <data name="thisPC1" xml:space="preserve">
+    <value>This computer</value>
+  </data>
+  <data name="Tip1" xml:space="preserve">
     <value>Tips</value>
   </data>
-  <data name="UlockBT.Content" xml:space="preserve">
+  <data name="UlockBT.Content1" xml:space="preserve">
     <value>Unlock 🔓</value>
   </data>
-  <data name="UMF.Text" xml:space="preserve">
-    <value>Unlocking files</value>
+  <data name="UMF.Text1" xml:space="preserve">
+    <value>Unlock file</value>
   </data>
-  <data name="AppInfo.Text" xml:space="preserve">
-    <value>现在老用户（安装多于88天）和频繁使用用户（启动超过500次）的用户可以享受免广告特权。</value>
+  <data name="VideoL1" xml:space="preserve">
+    <value>Video Library</value>
   </data>
-  <data name="buybt.Content" xml:space="preserve">
-    <value>Buy/Resume VIP</value>
-  </data>
-  <data name="MShareW.Text" xml:space="preserve">
-    <value>Share with LAN</value>
+  <data name="View.Header1" xml:space="preserve">
+    <value>View</value>
   </data>
 </root>

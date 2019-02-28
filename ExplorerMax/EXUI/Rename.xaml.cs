@@ -11,7 +11,6 @@ namespace Explorer
         public Rename()
         {
             this.InitializeComponent();
-           
         }
 
         private void ContentDialog_PrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
@@ -52,8 +51,6 @@ namespace Explorer
             }
             catch (Exception)
             {
-
-                //   throw;
             }
         }
     }

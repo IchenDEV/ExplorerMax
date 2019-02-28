@@ -312,7 +312,7 @@
   <data name="AFile.Text" xml:space="preserve">
     <value>添加文件</value>
   </data>
-  <data name="BrowseBT.Content" xml:space="preserve">
+  <data name="BrowseBT.Label" xml:space="preserve">
     <value>浏览</value>
   </data>
   <data name="cancel" xml:space="preserve">

@@ -22,7 +22,7 @@ namespace Explorer.Helper
 
         public async static Task<List<ExcelSheet>> GetSheetInfo(StorageFile file)
         {
-            string value = null;
+            
             var strc = await file.OpenStreamForReadAsync();
             // Open the presentation as read-only.
             // Open the spreadsheet document for read-only access.
@@ -47,7 +47,7 @@ namespace Explorer.Helper
             string sheetName
           )
         {
-            string value = null;
+
             var strc = await file.OpenStreamForReadAsync();
             // Open the presentation as read-only.
             // Open the spreadsheet document for read-only access.

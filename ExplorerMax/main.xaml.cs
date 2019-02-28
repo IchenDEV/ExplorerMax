@@ -34,8 +34,19 @@ namespace Explorer
     {
         GVSingle, GVLarge, GVSmall, DV, GVDrvice
     }
-    public sealed partial class main : Page, INotifyPropertyChanged
+    public sealed partial class Main : UserControl, INotifyPropertyChanged
     {
+        #region 用于数据绑定更新
+        public event PropertyChangedEventHandler PropertyChanged = delegate { };
+
+        public void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            this.PropertyChanged(this, new PropertyChangedEventArgs(propertyName));
+        }
+        #endregion
+
+        public delegate void PathChangedHandler(StorageItem path);
+        public event PathChangedHandler PathChanged;
 
         UserActivitySession _currentActivity;
         //用户记录
@@ -64,8 +75,8 @@ namespace Explorer
         bool isLoaed = false;
         //DG或GV的选中项
         StorageItem SelectedItem = new StorageItem();
-        List<StorageItem> SelectedItems = new List<StorageItem>();
-
+        private readonly List<StorageItem> SelectedItems = new List<StorageItem>();
+        Data Data = new Data();
         //前进后退栈
         ObservableCollection<StorageItem> ViewStack = new ObservableCollection<StorageItem>();
         ObservableCollection<StorageItem> ViewStackNext = new ObservableCollection<StorageItem>();
@@ -76,11 +87,30 @@ namespace Explorer
 
         IncrementalLoadingCollection<StorageItemSource, StorageItem> currentView;
 
-
-
-        public main()
+        public Main(string path)
         {
+            this.InitializeComponent();
+            //初始化其他
+            Initialize();
+            OnStartNav();
+            OnStartNav(path);
+        }
 
+
+        public Main()
+        {
+            this.InitializeComponent();
+
+            //初始化其他
+            Initialize();
+            OnStartNav();
+        }
+
+        /// <summary>
+        /// 初始化
+        /// </summary>
+        private void Initialize()
+        {
             //监测剪贴板变化
             Clipboard.ContentChanged += Clipboard_ContentChanged;
             //监测视图的变化
@@ -88,19 +118,9 @@ namespace Explorer
             //检测前进后退栈的变化
             ViewStack.CollectionChanged += ViewStack_CollectionChanged;
             ViewStackNext.CollectionChanged += ViewStackNext_CollectionChanged;
-
-            this.InitializeComponent();
-
-        }
-
-        /// <summary>
-        /// 初始化
-        /// </summary>
-        private async void Initialize()
-        {
             if (Microsoft.Services.Store.Engagement.StoreServicesFeedbackLauncher.IsSupported())
             {
-                this.feedbackButton.Visibility = Visibility.Visible;
+                //    this.feedbackButton.Visibility = Visibility.Visible;
             }
 
             if (SystemInformation.Culture.ToString().ToUpper() == "ZH-CN")
@@ -131,16 +151,55 @@ namespace Explorer
                 Openboard.Begin();
                 Openboard.SkipToFill();
             }
+            //初始化 树
+            InitializeTreeView();
+        }
 
-
+        private async void OnStartNav()
+        {
             //刷新QA的Token字典
             await RefreshTokenDic();
+            CurrentStorageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPCRoot, DisplayName = ResourceLoader.GetForCurrentView("Resources").GetString("thisPC") };
+
             currentView = new IncrementalLoadingCollection<StorageItemSource, StorageItem>();
+
+            dataGrid.ItemsSource = Data.currentViewData;
+            Gv.ItemsSource = currentView;
+        }
+        private async void OnStartNav(string uri)
+        {
+            try
+            {     //刷新QA的Token字典
+                await RefreshTokenDic();
+            }
+            catch (Exception)
+            {
+            }
+            currentView = new IncrementalLoadingCollection<StorageItemSource, StorageItem>();
+            uri = uri.Replace("/", "\\");
+            try
+            {
+                var fp = await StorageFolder.GetFolderFromPathAsync(uri);
+                StorageItem storageItem = new StorageItem() { DisplayName = fp.DisplayName, IStorageItem = fp, Path = fp.Path, SpecialPath = SpecialPath.ThisPC };
+                CurrentStorageItem = storageItem; //跳转到
+            }
+            catch (Exception)
+            {
+                var fp = await StorageFile.GetFileFromPathAsync(uri);
+                var fpFolder = await fp.GetParentAsync();
+                StorageItem storageItem = new StorageItem() { DisplayName = fp.DisplayName, IStorageItem = fp, Path = fp.Path, SpecialPath = SpecialPath.ThisPC };
+                StorageItem storageItem2 = new StorageItem() { DisplayName = fpFolder.DisplayName, IStorageItem = fpFolder, Path = fpFolder.Path, SpecialPath = SpecialPath.ThisPC };
+                CurrentStorageItem = storageItem2; //跳转到
+                CurrentStorageItem = storageItem; //跳转到
+            }
+            IsNewEnable = true;
+
 
             dataGrid.ItemsSource = Data.currentViewData;
             Gv.ItemsSource = currentView;
 
         }
+
         //QA的Token字典
         Windows.Storage.AccessCache.StorageItemAccessList FAL = Windows.Storage.AccessCache.StorageApplicationPermissions.FutureAccessList;
         Dictionary<string, string> TokenDic = new Dictionary<string, string>();
@@ -161,57 +220,6 @@ namespace Explorer
             }
         }
 
-        protected async override void OnNavigatedTo(NavigationEventArgs e)
-        {
-            //初始化 树
-            InitializeTreeView();
-            //初始化其他
-            Initialize();
-
-            base.OnNavigatedTo(e);
-            //这个e.Parameter是获取传递过来的参数
-            if (e != null)//判断不是null
-            {
-                var uri = (string)e.Parameter;//获得传送的数据
-                if (uri != "" && uri != null)
-                {
-                    try
-                    {
-                        uri = uri.Replace("/", "\\");
-                        try
-                        {
-                            var fp = await StorageFolder.GetFolderFromPathAsync(uri);
-                            StorageItem storageItem = new StorageItem() { DisplayName = fp.DisplayName, IStorageItem = fp, Path = fp.Path, SpecialPath = SpecialPath.ThisPC };
-                            CurrentStorageItem = storageItem; //跳转到
-                        }
-                        catch (Exception)
-                        {
-                            var fp = await StorageFile.GetFileFromPathAsync(uri);
-                            var fpFolder = await fp.GetParentAsync();
-                            StorageItem storageItem = new StorageItem() { DisplayName = fp.DisplayName, IStorageItem = fp, Path = fp.Path, SpecialPath = SpecialPath.ThisPC };
-                            StorageItem storageItem2 = new StorageItem() { DisplayName = fpFolder.DisplayName, IStorageItem = fpFolder, Path = fpFolder.Path, SpecialPath = SpecialPath.ThisPC };
-                            CurrentStorageItem = storageItem2; //跳转到
-                            CurrentStorageItem = storageItem; //跳转到
-                        }
-                        currentView = new IncrementalLoadingCollection<StorageItemSource, StorageItem>();
-                        IsNewEnable = true;
-                        dataGrid.ItemsSource = Data.currentViewData;
-                        Gv.ItemsSource = currentView;
-
-                    }
-                    catch (Exception)
-                    {
-                    }
-                }
-                else
-                {
-                    //打开根 目录
-                    CurrentStorageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPCRoot, DisplayName = ResourceLoader.GetForCurrentView("Resources").GetString("thisPC") };
-
-
-                }
-            }
-        }
 
         /// <summary>
         /// 剪贴板内容变化
@@ -225,10 +233,19 @@ namespace Explorer
             IsTextInClipboard = false;
             IsStorageInClipboard = false;
             IsRtfInClipboard = false;
-            if (CurrentStorageItem.SpecialPath != SpecialPath.ThisPC)
+            try
             {
-                return;
+                if (CurrentStorageItem.SpecialPath != SpecialPath.ThisPC)
+                {
+                    return;
+                }
             }
+            catch (Exception)
+            {
+
+
+            }
+            
             //确定剪贴板内容
             DataPackageView dataPackageView = Clipboard.GetContent();
 
@@ -247,15 +264,6 @@ namespace Explorer
                 IsRtfInClipboard = true;
             }
         }
-
-        #region 用于数据绑定更新
-        public event PropertyChangedEventHandler PropertyChanged = delegate { };
-
-        public void OnPropertyChanged([CallerMemberName] string propertyName = null)
-        {
-            this.PropertyChanged(this, new PropertyChangedEventArgs(propertyName));
-        }
-        #endregion
 
         private void CurrentView_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
@@ -303,25 +311,20 @@ namespace Explorer
                     var ta = OpenStorageItem(value);
                     ta.Start();
                     ta.Wait();
-                    //currentView = new IncrementalLoadingCollection<StorageItemSource, StorageItem>();
-                    //dataGrid.ItemsSource = Data.currentViewData;
-                    //Gv.ItemsSource = currentView;
 
                     if (value.IStorageItem is StorageFolder sf2)
                     {
                         Task.Run(() =>
                         {
                             index.UpdateIndexInFolder(sf2);
-
                         });
 
                     }
+
                 }
                 catch (Exception)
                 {
-                    //ApbNewFolder.IsEnabled = false;
-                    //IsNewEnable = false;
-                    //_currentStorageItem = null;
+
                 }
             }
         }
@@ -346,8 +349,10 @@ namespace Explorer
             //如果打开目录是根目录或者快速访问
             if (f.SpecialPath == SpecialPath.ThisPCRoot || f.SpecialPath == SpecialPath.Quick)
             {
+
                 PathADV.StorageItem = f;
                 ShowRootPage(f.SpecialPath);
+                PathChanged(f);
                 return;
             }
 
@@ -380,7 +385,7 @@ namespace Explorer
             }
             else if (f.IStorageItem is StorageFolder s)
             {
-
+                PathChanged(f);
                 ChangeView(Settings.CurrentViewMode);
                 //向视图加载新页面
                 try
@@ -391,9 +396,9 @@ namespace Explorer
                     iStop = false;
                     Data.currentViewData.Clear();
                     Enterboard.Begin();
+
                     Ta = Task.Run(async () =>
                               {
-
                                   for (uint i = 0; !iStop; i += Settings.LoaditemsCounts)
                                   {
                                       var list = await s.GetItemsAsync(i, Settings.LoaditemsCounts);
@@ -405,14 +410,10 @@ namespace Explorer
                                               foreach (var Stitems in list)
                                               {
                                                   StorageItem storageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPC, IStorageItem = Stitems, Path = Stitems.Path, DisplayName = Stitems.Name };
-                                                  int returnedFromUIThread = await DispatcherHelper.ExecuteOnUIThreadAsync<int>(() =>
-                                                  {
-                                                      Data.currentViewData.Add(storageItem);
-                                                      return 1;
-                                                  });
-
-
-
+                                                  await DispatcherHelper.ExecuteOnUIThreadAsync(() =>
+                                                    {
+                                                        Data.currentViewData.Add(storageItem);
+                                                    });
                                               }
                                           }
 
@@ -421,11 +422,10 @@ namespace Explorer
                                       foreach (var Stitems in list)
                                       {
                                           StorageItem storageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPC, IStorageItem = Stitems, Path = Stitems.Path, DisplayName = Stitems.Name };
-                                          int returnedFromUIThread = await DispatcherHelper.ExecuteOnUIThreadAsync<int>(() =>
-                                                {
-                                                    Data.currentViewData.Add(storageItem);
-                                                    return 1;
-                                                });
+                                          await DispatcherHelper.ExecuteOnUIThreadAsync(() =>
+                                                   {
+                                                       Data.currentViewData.Add(storageItem);
+                                                   });
                                       }
 
                                       await Task.Delay(10);
@@ -439,110 +439,12 @@ namespace Explorer
                 }
                 catch (Exception)
                 {
+
                 }
             }
 
         }
 
-        /// <summary>
-        /// 返回到前一个文件夹
-        /// </summary>
-        public void StackBack()
-        {
-            if (ViewStack.Count > 1)
-            {
-                //向前进栈添加并移除返回栈
-                var value = ViewStack[ViewStack.Count - 1];
-                ViewStackNext.Add(value);
-                ViewStack.Remove(value);
-                value = ViewStack[ViewStack.Count - 1];
-                //设置导航栏
-                PathADV.StorageItem = value;
-                try
-                { //打开
-                    _currentStorageItem = value;
-                    OpenStorageItem(value);
-                }
-                catch (Exception)
-                {
-                    ShowRootPage(SpecialPath.ThisPC);
-                    _currentStorageItem = null;
-                    ViewStack.Remove(value);
-                }
-            }
-        }
-
-        /// <summary>
-        /// 前进到后一个文件夹
-        /// </summary>
-        public void StackNext()
-        {
-            if (ViewStackNext.Count > 0)
-            {
-                var value = ViewStackNext[ViewStackNext.Count - 1];
-                try
-                {
-                    ViewStack.Add(value as StorageItem);
-                    _currentStorageItem = value;
-                    PathADV.StorageItem = value;
-                    OpenStorageItem(value);
-
-                    ViewStackNext.Remove(value);
-                }
-                catch (Exception)
-                {
-                    ShowRootPage(SpecialPath.ThisPC);
-                    _currentStorageItem = null;
-                    ViewStackNext.Remove(value);
-                }
-            }
-        }
-
-        /// <summary>
-        /// 前进栈变化，确定按钮显示
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void ViewStackNext_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-        {
-            if (ViewStackNext.Count > 0)
-            {
-                ForwardAP.IsEnabled = true;
-            }
-            else
-            {
-                ForwardAP.IsEnabled = false;
-            }
-        }
-
-        /// <summary>
-        /// 后退栈变化，添加上下文菜单和按钮变化
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void ViewStack_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-        {
-            
-            if (ViewStack.Count > 1)
-            {
-                BackAP.IsEnabled = true;
-                backflyout.Items.Clear();
-                foreach (var item in ViewStack)
-                {
-                    MenuFlyoutItem menuFlyoutItem = new MenuFlyoutItem
-                    {
-                        Text = item.DisplayName,
-                        Tag = item
-                    };
-                    menuFlyoutItem.Click += MenuFlyoutItem_Click;
-                    backflyout.Items.Add(menuFlyoutItem);
-                }
-            }
-            else
-            {
-                BackAP.IsEnabled = false;
-            }
-        }
 
         #region IS
         public bool IsStorageInClipboard { get => _isStorageInClipboard; set { _isStorageInClipboard = value; this.OnPropertyChanged(); } }
@@ -575,10 +477,12 @@ namespace Explorer
                     {
                         // Get lettter library.
                         StorageFolder Folder = await StorageFolder.GetFolderFromPathAsync(item.RootDirectory.FullName);
-                        List<string> list = new List<string>();
-                        //list.Add("System.TotalFileFize");
-                        list.Add("System.FreeSpace");
-                        list.Add("System.Capacity");
+                        List<string> list = new List<string>
+                        {
+                            //list.Add("System.TotalFileFize");
+                            "System.FreeSpace",
+                            "System.Capacity"
+                        };
                         var dc = await Folder.Properties.RetrievePropertiesAsync(list);
 
                         storageFiles.Add(new Disk()
@@ -1388,9 +1292,10 @@ namespace Explorer
             var t = sender as MenuFlyoutItem;
             var s = t.Tag as StorageItem;
 
+            WiFiShare WifiShare = new WiFiShare() { Visibility = Visibility.Collapsed, StorageItem = s };
+            PopViewer.Children.Clear();
+            PopViewer.Children.Add(WifiShare);
             WifiShare.Visibility = Visibility.Visible;
-            WifiShare.StorageItem = s;
-
         }
 
 
@@ -1506,8 +1411,7 @@ namespace Explorer
         private async void MenuFlyoutItemAs_Click(object sender, RoutedEventArgs e)
         {
             var t = sender as MenuFlyoutItem;
-            var s = t.Tag as StorageItem;
-            if (s != null)
+            if (t.Tag is StorageItem s)
             {
                 if (s.IStorageItem is StorageFile)//是文件打开打开方式选择
                 {
@@ -1906,6 +1810,105 @@ namespace Explorer
         #region 导航栏
 
         /// <summary>
+        /// 返回到前一个文件夹
+        /// </summary>
+        public void StackBack()
+        {
+            if (ViewStack.Count > 1)
+            {
+                //向前进栈添加并移除返回栈
+                var value = ViewStack[ViewStack.Count - 1];
+                ViewStackNext.Add(value);
+                ViewStack.Remove(value);
+                value = ViewStack[ViewStack.Count - 1];
+                //设置导航栏
+                PathADV.StorageItem = value;
+                try
+                { //打开
+                    _currentStorageItem = value;
+                    OpenStorageItem(value);
+                }
+                catch (Exception)
+                {
+                    ShowRootPage(SpecialPath.ThisPC);
+                    _currentStorageItem = null;
+                    ViewStack.Remove(value);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 前进到后一个文件夹
+        /// </summary>
+        public void StackNext()
+        {
+            if (ViewStackNext.Count > 0)
+            {
+                var value = ViewStackNext[ViewStackNext.Count - 1];
+                try
+                {
+                    ViewStack.Add(value as StorageItem);
+                    _currentStorageItem = value;
+                    PathADV.StorageItem = value;
+                    OpenStorageItem(value);
+                    ViewStackNext.Remove(value);
+                }
+                catch (Exception)
+                {
+                    ShowRootPage(SpecialPath.ThisPC);
+                    _currentStorageItem = null;
+                    ViewStackNext.Remove(value);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 前进栈变化，确定按钮显示
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void ViewStackNext_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        {
+            if (ViewStackNext.Count > 0)
+            {
+                ForwardAP.IsEnabled = true;
+            }
+            else
+            {
+                ForwardAP.IsEnabled = false;
+            }
+        }
+
+        /// <summary>
+        /// 后退栈变化，添加上下文菜单和按钮变化
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void ViewStack_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        {
+            if (ViewStack.Count > 1)
+            {
+                BackAP.IsEnabled = true;
+                backflyout.Items.Clear();
+                foreach (var item in ViewStack)
+                {
+                    MenuFlyoutItem menuFlyoutItem = new MenuFlyoutItem
+                    {
+                        Text = item.DisplayName,
+                        Tag = item
+                    };
+                    menuFlyoutItem.Click += MenuFlyoutItem_Click;
+                    backflyout.Items.Add(menuFlyoutItem);
+                }
+            }
+            else
+            {
+                BackAP.IsEnabled = false;
+            }
+        }
+
+
+        /// <summary>
         /// 返回到父目录
         /// </summary>
         /// <param name="sender"></param>
@@ -1915,22 +1918,17 @@ namespace Explorer
             if (CurrentStorageItem.IStorageItem is StorageFolder sf)
             {
                 var SFP = await sf.GetParentAsync();
-
                 if (SFP != null)
                 {
-
                     CurrentStorageItem = new StorageItem() { IStorageItem = SFP, SpecialPath = SpecialPath.ThisPC, DisplayName = SFP.DisplayName, Path = SFP.Path };
                 }
                 else
                 {
-                    CurrentStorageItem = null;
-
+                    CurrentStorageItem = new StorageItem() { SpecialPath = SpecialPath.ThisPCRoot, DisplayName = ResourceLoader.GetForCurrentView("Resources").GetString("thisPC") };
                 }
-
             }
             else
             {
-
             }
         }
 
@@ -2043,7 +2041,12 @@ namespace Explorer
         #region ToolBox
 
         //打开关闭工具栏
-        private void AppBarButton_Click_2(object sender, RoutedEventArgs e)
+        public void AppBarButton_Click_2(object sender, RoutedEventArgs e)
+        {
+            ChangeToolbox();
+        }
+
+        public void ChangeToolbox()
         {
             if (Settings.IsShowToolBox == true)
             {
@@ -2364,7 +2367,7 @@ namespace Explorer
 
             if (e.Key == VirtualKey.P && !preview.isLocked)
             {
-                preview.Visibility = Visibility.Collapsed;
+                preview.Close();
 
             }
             else if (e.Key == VirtualKey.Control)
@@ -2413,7 +2416,7 @@ namespace Explorer
             }
         }
 
-        private void dataGrid_Sorting(object sender, DataGridColumnEventArgs e)
+        private void DataGrid_Sorting(object sender, DataGridColumnEventArgs e)
         {
             if (e.Column.SortDirection == null || e.Column.SortDirection == DataGridSortDirection.Descending)
             {
@@ -2535,8 +2538,6 @@ namespace Explorer
 
         public void GetRemainingBalance()
         {
-           
-
             if (Settings.IsVIP)
             {
                 ADSe.Visibility = Visibility.Collapsed;
@@ -2552,14 +2553,21 @@ namespace Explorer
 
         private void AppBarButton_Click_5(object sender, RoutedEventArgs e)
         {
+            About about = new About() { Visibility = Visibility.Collapsed };
+            PopViewer.Children.Clear();
+            PopViewer.Children.Add(about);
             about.Visibility = Visibility.Visible;
-            about.Load();
         }
 
         private void GetVIP(object sender, RoutedEventArgs e)
         {
+            Store Store = new Store() { Visibility = Visibility.Collapsed };
+            PopViewer.Children.Clear();
+            PopViewer.Children.Add(Store);
+            Store.Done += GetRemainingBalance;
             Store.Visibility = Visibility.Visible;
             Store.GetAppInfo();
+
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Explorer.Helper;
+using Microsoft.Toolkit.Uwp.Helpers;
 using Microsoft.Toolkit.Uwp.Notifications;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -51,19 +52,14 @@ namespace Explorer.EXUI
             set { _sourceStorageItem = value; }
         }
         public CoreApplicationView View;
-
-
-
-
-
-        ObservableCollection<HashResult> hashes = new ObservableCollection<HashResult>();
+        private ObservableCollection<HashResult> hashes = new ObservableCollection<HashResult>();
         protected async override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
             //这个e.Parameter是获取传递过来的参数
             if (e != null)//判断不是null
-                await GetHash(e);
-
+                
+             await GetHash(e);
 
             Pr.IsActive = false;
         }
@@ -74,10 +70,21 @@ namespace Explorer.EXUI
             SourceStorageItem = uri.Sourec;
             View = uri.ApplicationView;
             List<Hash> ha = uri.HashType;
-            foreach (var item in ha)
+            List<HashResult> HR = new List<HashResult>();
+            await System.Threading.Tasks.Task.Run(async () =>
             {
-                hashes.Add(new HashResult() { hash = await HashHelper.GetHash(item, SourceStorageItem as StorageFile), Mode = item.ToString() });
+                foreach (var item in ha)
+                {
+                    var hash = await HashHelper.GetHash(item, SourceStorageItem as StorageFile);
+              
+                     HR.Add(new HashResult() { hash = hash, Mode = item.ToString() });
+                }
+            });
+            foreach (var item in HR)
+            {
+                hashes.Add(item);
             }
+         
         }
 
         private void ListView_ItemClick(object sender, ItemClickEventArgs e)

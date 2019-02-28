@@ -8,31 +8,14 @@
     mc:Ignorable="d"
     Height="300"
      Width="400">
-    <UserControl.Resources>
-        <Storyboard x:Name="sb">
-            <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleX" From="0.1" To="1" EnableDependentAnimation="True" Duration="0:0:1"/>
-            <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleY" From="0.1" To="1" EnableDependentAnimation="True" Duration="0:0:1"/>
-        </Storyboard>
-        <Storyboard x:Name="exit">
-            <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleX" From="1" To="0.1" EnableDependentAnimation="True" Duration="0:0:1"/>
-            <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleY" From="1" To="0.1" EnableDependentAnimation="True" Duration="0:0:1"/>
-        </Storyboard>
-    </UserControl.Resources>
-    <Grid CornerRadius="30" Background="{ThemeResource SystemControlAcrylicElementMediumHighBrush}" RenderTransformOrigin="0.5,0.5">
-        <Grid.RenderTransform>
-            <CompositeTransform x:Name="TRan"/>
-        </Grid.RenderTransform>
-     
+    <local:PopDig x:Name="dig">
         <ScrollViewer Padding="10,30,10,30" x:Name="sc">
             <StackPanel>
                 <TextBlock Text="About" FontSize="36" FontWeight="Bold"/>
-                <Image Source="/Assets/Square150x150Logo.scale-125.png" HorizontalAlignment="Center" VerticalAlignment="Center" Height="100" />
+                <Image Source="/Assets/Square150x150Logo.scale-125.png" HorizontalAlignment="Center" VerticalAlignment="Center" Height="100" Width="120" />
                 <TextBlock Text="{x:Bind ApplicationName}" FontSize="28" HorizontalAlignment="Center"/>
                 <TextBlock Text="{x:Bind ApplicationVersion}" FontSize="24" HorizontalAlignment="Center"/>
             </StackPanel>
         </ScrollViewer>
-        <AppBarButton Icon="Cancel" HorizontalAlignment="Right" Click="AppBarButton_Click" />
-
-
-    </Grid>
+    </local:PopDig>
 </UserControl>

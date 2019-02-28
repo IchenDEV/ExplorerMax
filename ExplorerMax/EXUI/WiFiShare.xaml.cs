@@ -26,13 +26,21 @@ namespace Explorer.EXUI
 
         public WiFiShare()
         {
-            this.InitializeComponent();
+            InitializeComponent();
         }
         StorageFile localfile;
         private async void Load()
         {
-            sb.Begin();
+          
             pr.IsActive = true;
+            try
+            {
+                var rast = await ApplicationData.Current.LocalFolder.GetFolderAsync("RAST");
+                await rast.DeleteAsync(StorageDeleteOption.PermanentDelete);
+            }
+            catch (Exception)
+            {
+            }
             try
             {
                 qr.Source = null;
@@ -99,10 +107,18 @@ namespace Explorer.EXUI
                 });
                 if (host != null)
                 {
-                    Pa.Text = "http://" + host.DisplayName + ":7650";
-                    var vit = await GenerateQrCode("http://" + host.DisplayName + ":7650");
-                    qr.Source = vit;
-
+                    if (host.Type == Windows.Networking.HostNameType.Ipv6)
+                    {
+                        Pa.Text = "http://[" + host.DisplayName + "]:7650";
+                        var vit = await GenerateQrCode("http://[" + host.DisplayName + "]:7650");
+                        qr.Source = vit;
+                    }
+                    else
+                    {
+                        Pa.Text = "http://" + host.DisplayName + ":7650";
+                        var vit = await GenerateQrCode("http://" + host.DisplayName + ":7650");
+                        qr.Source = vit;
+                    }
                 }
                 else
                 {
@@ -110,13 +126,11 @@ namespace Explorer.EXUI
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception )
             {
                 ht.Text = "Err";
 
             }
-
-
             pr.IsActive = false;
         }
 
@@ -158,8 +172,7 @@ namespace Explorer.EXUI
         
             }
         
-            exit.Begin();
-            exit.Completed += Exit_Completed;
+          
             HTTPShare.Diospe();
         }
 
@@ -208,8 +221,7 @@ namespace Explorer.EXUI
             try
             {
                 await localfile.DeleteAsync(StorageDeleteOption.PermanentDelete);
-                exit.Begin();
-                exit.Completed += Exit_Completed;
+              
                
                 HTTPShare.Diospe();
 
@@ -222,9 +234,6 @@ namespace Explorer.EXUI
           
         }
 
-        private void Exit_Completed(object sender, object e)
-        {
-            this.Visibility = Visibility.Collapsed;
-        }
+      
     }
 }

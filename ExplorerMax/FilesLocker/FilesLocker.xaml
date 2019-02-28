@@ -32,9 +32,9 @@
                             <ColumnDefinition Width="50"></ColumnDefinition>
                             <ColumnDefinition Width="50"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
-                        <Image Source="{x:Bind Name ,Converter={StaticResource Logo},Mode=OneWay}"/>
+                        <Image Source="{x:Bind Name ,Converter={StaticResource Logo}}"/>
                         <TextBlock Text="{x:Bind Name}" Grid.Column="1" HorizontalAlignment="Center" FontSize="16" VerticalAlignment="Center"/>
-                        <TextBlock Text="{x:Bind Path,Converter={StaticResource Size},Mode=OneWay}" Grid.Column="2" HorizontalAlignment="Center" FontSize="16" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Bind Path,Converter={StaticResource Size}}" Grid.Column="2" HorizontalAlignment="Center" FontSize="16" VerticalAlignment="Center"/>
                         <AppBarButton LabelPosition="Collapsed" Grid.Column="3" Icon="SetLockScreen" Tag="{x:Bind Name}" Click="AppBarButton_Click_2"/>
                         <AppBarButton LabelPosition="Collapsed" Grid.Column="4" Icon="Delete" Tag="{x:Bind Name}" Click="AppBarButton_Click_1"/>
                         <AppBarButton LabelPosition="Collapsed" Grid.Column="5" Icon="Share" Tag="{x:Bind Name}" Click="AppBarButton_Click_0"/>
@@ -54,7 +54,7 @@
 
         </Grid>
         <Grid CornerRadius="30" x:Name="DPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Background="{ThemeResource SystemControlAcrylicElementMediumHighBrush}" Padding="20" >
-            <AppBarButton Icon="Cancel" HorizontalAlignment="Right" Margin="0,5,5,0" Click="AppBarButton_Click"  />
+            <AppBarButton Icon="Cancel" HorizontalAlignment="Right" Margin="0,5,5,0"   Click="AppBarButton_Click" Canvas.ZIndex="99"  />
         </Grid>
     </Grid>
 </Page>

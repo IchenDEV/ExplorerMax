@@ -34,31 +34,17 @@ namespace Explorer
             this.InitializeComponent();
 
         }
-
-
         public CoreApplicationView cv;
-
-
-        private void UserControl_Loaded(object sender, RoutedEventArgs e)
-        {
-
-
-
-        }
         StorageFile file;
         int Keysize = 128;
-
-        DispatcherTimer fileWatch = new DispatcherTimer();
+        private readonly DispatcherTimer fileWatch = new DispatcherTimer();
         private byte[] KeyG(string pass)
         {
-
-
             if (pass != "")
             {
                 byte[] bb = Encoding.UTF8.GetBytes(pass);
                 byte[] key = new byte[Keysize / 8];
                 key[0] = (byte)bb.Length;
-
                 int j = 0;
                 while (j < bb.Length)
                 {
@@ -80,11 +66,10 @@ namespace Explorer
             }
             return null;
         }
-        SmLock sm = new SmLock();
+
+        private readonly SmLock sm = new SmLock();
         private async void Button_Click(object sender, RoutedEventArgs e)
         {
-
-
             if (file != null)
             {
                 Aes aes = Aes.Create();
@@ -102,10 +87,7 @@ namespace Explorer
                     return;
                 }
 
-
-
                 configPanel.Visibility = Visibility.Collapsed;
-
                 ProgressPanel.Visibility = Visibility.Visible;
                 var v = await file.GetScaledImageAsThumbnailAsync(Windows.Storage.FileProperties.ThumbnailMode.ListView);
                 sm.cv = cv;
@@ -130,11 +112,12 @@ namespace Explorer
 
         private async void Button_Click_1(object sender, RoutedEventArgs e)
         {
-            FileOpenPicker fileOpen = new FileOpenPicker();
-            fileOpen.ViewMode = PickerViewMode.List;
+            FileOpenPicker fileOpen = new FileOpenPicker
+            {
+                ViewMode = PickerViewMode.List
+            };
             string[] st = new string[] { "jpg" ,"iso","wim","png","txt","doc","docx","xls","xlsx","ppt","pptx","zip","rar","7z","tar","html","js","cs", "c", "cpp", "xaml",
                                                     "pfx" ,"exe","esd","pdf","dwg","bmp","gif","ico","mp4","avi","mkv","wav","obj","wmv","tif","ts","py","3mf", "mp3", "flag", "more"
-
             };
             foreach (var item in st)
             {
@@ -158,7 +141,7 @@ namespace Explorer
         public delegate void RefreshHandler();
         public event RefreshHandler Changed;
       
-
+   
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
             PasswordBox tb = sender as PasswordBox;

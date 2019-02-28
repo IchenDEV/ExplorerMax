@@ -7,13 +7,12 @@ using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Windows.ApplicationModel.Core;
 using Windows.Storage;
-using Windows.UI.ViewManagement;
 
 namespace Explorer.Helps
 {
     public class SmLock : INotifyPropertyChanged
     {
-     public   CoreApplicationView cv;
+        public CoreApplicationView cv;
         #region 用于数据绑定更新
         public event PropertyChangedEventHandler PropertyChanged = delegate { };
 
@@ -35,7 +34,6 @@ namespace Explorer.Helps
 
         public int EnProgress { get { return _EnProgress; } set { _EnProgress = value; OnPropertyChanged(); } }
         public double DeProgress { get { return _DeProgress; } set { _DeProgress = value; OnPropertyChanged(); } }
-
         public int BufferSize = 1024 * 1024;
 
         /// <summary>
@@ -54,38 +52,84 @@ namespace Explorer.Helps
         /// </returns>
         public async Task Encrypt(StorageFile sf, string dstFile, Aes aesAlg)
         {
-            await Task.Run(async () => { 
+            await Task.Run(async () =>
+            {
+                var fileInfo = await sf.GetBasicPropertiesAsync();
+                double allSize = fileInfo.Size;
+                double finishSize = 0;
+                using (var fsRead = ((await sf.OpenReadAsync()).AsStream()))
+                {
+                    using (FileStream fsWrite = new FileStream(dstFile, FileMode.Create))
+                    {
+                        try
+                        {
 
+                            //写入文件源数据
+                            int readCount = 0;
+                            byte[] buffer = new byte[BufferSize];
+                            while ((readCount = fsRead.Read(buffer, 0, buffer.Length)) > 0)
+                            {
+                                finishSize += readCount;
+                                try
+                                {
+                                    EnProgress = Convert.ToInt32(finishSize / allSize * 100);
+                                }
+                                catch (Exception)
+                                {
+                                }
+                                if (readCount != buffer.Length)
+                                {
+                                    byte[] temp = new byte[readCount];
+                                    System.Buffer.BlockCopy(buffer, 0, temp, 0, readCount);
+                                    byte[] enbyte = Encrypt_Aes(temp, aesAlg);
+                                    fsWrite.Write(enbyte, 0, enbyte.Length);
+                                }
+                                else
+                                {
+                                    byte[] enbyte = Encrypt_Aes(buffer, aesAlg);
 
-           var fileInfo = await sf.GetBasicPropertiesAsync();
+                                    fsWrite.Write(enbyte, 0, enbyte.Length);
+                                }
+
+                            }
+                            return;//操作成功
+                        }
+                        catch (Exception)
+                        {
+                        }
+                    }
+                    //加密失败后，删除加密的文件
+                    try { File.Delete(dstFile); } catch (Exception ) { }
+                }
+
+            });
+
+            return;//未知错误，操作失败
+        }
+
+        public async Task<bool> Decrypt(StorageFile sf, StorageFile di, Aes aesAlg)
+        {
+
+            var fileInfo = await sf.GetBasicPropertiesAsync();
             double allSize = fileInfo.Size;
             double finishSize = 0;
-            using (var fsRead = ((await sf.OpenReadAsync()).AsStream()))
+
+
+            using (var fsRead = ((await sf.OpenAsync(FileAccessMode.ReadWrite)).AsStreamForRead()))
             {
-                using (FileStream fsWrite = new FileStream(dstFile, FileMode.Create))
+                using (var fsWrite = (await di.OpenAsync(FileAccessMode.ReadWrite)).AsStreamForWrite())
                 {
                     try
                     {
 
                         //写入文件源数据
                         int readCount = 0;
-                        byte[] buffer = new byte[BufferSize];
+                        byte[] buffer = new byte[BufferSize + 16];
                         while ((readCount = fsRead.Read(buffer, 0, buffer.Length)) > 0)
                         {
                             finishSize += readCount;
-                            try
-                            {
 
-                     
-                                    EnProgress = Convert.ToInt32(finishSize / allSize * 100);
-                            
-
-                            }
-                            catch (Exception)
-                            {
-
-                                throw;
-                            }
+                            DeProgress = finishSize / allSize * 100;
 
 
 
@@ -93,84 +137,29 @@ namespace Explorer.Helps
                             {
                                 byte[] temp = new byte[readCount];
                                 System.Buffer.BlockCopy(buffer, 0, temp, 0, readCount);
-                                byte[] enbyte = Encrypt_Aes(temp, aesAlg);
+                                byte[] enbyte = Decrypt_Aes(temp, aesAlg);
                                 fsWrite.Write(enbyte, 0, enbyte.Length);
                             }
                             else
                             {
-                                byte[] enbyte = Encrypt_Aes(buffer, aesAlg);
+                                byte[] enbyte = Decrypt_Aes(buffer, aesAlg);
 
                                 fsWrite.Write(enbyte, 0, enbyte.Length);
                             }
 
                         }
-                        return ;//操作成功
+                        return true;//操作成功
                     }
-                    catch (Exception e)
+                    catch (Exception )
                     {
+
                     }
                 }
-                //加密失败后，删除加密的文件
-                try { File.Delete(dstFile); } catch (Exception e) { }
+                //失败后，删除加密的文件
+                try { await di.DeleteAsync(StorageDeleteOption.PermanentDelete); } catch (Exception ) { }
             }
 
-        });
-
-            return;//未知错误，操作失败
-        }
-
-        public async Task<bool> Decrypt(StorageFile sf, StorageFile di, Aes aesAlg)
-        {
-         
-                var fileInfo = await sf.GetBasicPropertiesAsync();
-                double allSize = fileInfo.Size;
-                double finishSize = 0;
-
-
-                using (var fsRead = ((await sf.OpenAsync(FileAccessMode.ReadWrite)).AsStreamForRead()))
-                {
-                    using (var fsWrite = (await di.OpenAsync(FileAccessMode.ReadWrite)).AsStreamForWrite())
-                    {
-                        try
-                        {
-
-                            //写入文件源数据
-                            int readCount = 0;
-                            byte[] buffer = new byte[BufferSize + 16];
-                            while ((readCount = fsRead.Read(buffer, 0, buffer.Length)) > 0)
-                            {
-                                finishSize += readCount;
-                             
-                                        DeProgress = finishSize / allSize * 100;
-                               
-
-
-                                if (readCount != buffer.Length)
-                                {
-                                    byte[] temp = new byte[readCount];
-                                    System.Buffer.BlockCopy(buffer, 0, temp, 0, readCount);
-                                    byte[] enbyte = Decrypt_Aes(temp, aesAlg);
-                                    fsWrite.Write(enbyte, 0, enbyte.Length);
-                                }
-                                else
-                                {
-                                    byte[] enbyte = Decrypt_Aes(buffer, aesAlg);
-
-                                    fsWrite.Write(enbyte, 0, enbyte.Length);
-                                }
-
-                            }
-                            return true;//操作成功
-                        }
-                        catch (Exception e) {
-
-                    }
-                    }
-                    //失败后，删除加密的文件
-                    try { await di.DeleteAsync(StorageDeleteOption.PermanentDelete); } catch (Exception e) { }
-                }
-            
-            return false ;//未知错误，操作失败
+            return false;//未知错误，操作失败
         }
 
 

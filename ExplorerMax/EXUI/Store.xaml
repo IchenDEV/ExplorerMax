@@ -9,20 +9,8 @@
     d:DesignHeight="300"
     d:DesignWidth="400"  Height="400" Width="500" >
 
-    <Grid CornerRadius="30"  Background="{ThemeResource SystemControlAcrylicElementMediumHighBrush}" RenderTransformOrigin="0.5,0.5">
-        <Grid.Resources>
-            <Storyboard x:Name="sb">
-                    <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleX" From="0.1" To="1" EnableDependentAnimation="True" Duration="0:0:1"/>
-                    <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleY" From="0.1" To="1" EnableDependentAnimation="True" Duration="0:0:1"/>
-                </Storyboard>
-            <Storyboard x:Name="exit">
-                <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleX" From="1" To="0.1" EnableDependentAnimation="True" Duration="0:0:1"/>
-                <DoubleAnimation Storyboard.TargetName="TRan" Storyboard.TargetProperty="ScaleY" From="1" To="0.1" EnableDependentAnimation="True" Duration="0:0:1"/>
-            </Storyboard>
-        </Grid.Resources>
-        <Grid.RenderTransform>
-            <CompositeTransform x:Name="TRan"/>
-        </Grid.RenderTransform>
+    <local:PopDig>
+      
         <ProgressRing x:Name="workingProgressRing" Width=" 200" Height="200"/>
     
         <StackPanel Margin="10,100,10,100" >
@@ -35,7 +23,5 @@
             <TextBlock x:Name="aps" Text="ERR" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" FontSize="28" Foreground="Red" />
         </Grid>
         
-       
-        <AppBarButton Icon="Cancel" HorizontalAlignment="Right" Click="AppBarButton_Click" />
-    </Grid>
+    </local:PopDig>
 </UserControl>

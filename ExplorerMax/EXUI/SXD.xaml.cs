@@ -9,7 +9,7 @@ namespace Explorer
 {
     public sealed partial class SXD : ContentDialog
     {
-        StorageItem File;
+        private readonly StorageItem File;
         string type;
         ulong Size;
         DateTimeOffset ModifiedTime;
@@ -24,6 +24,10 @@ namespace Explorer
             {
             }
             this.InitializeComponent();
+            pop.ExitProgress = new EXUI.PopDig.act(() => {
+                
+
+            });
         }
         async void Ini()
         {
